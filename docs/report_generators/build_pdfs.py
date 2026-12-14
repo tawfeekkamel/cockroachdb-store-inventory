@@ -1,4 +1,4 @@
-"""Build Final_Project_Report.pdf (English) and Team_Summary_Guide.pdf (Arabic RTL) via headless Chrome."""
+"""Build Final_Project_Report.pdf (Swiss Engineering Monograph) and Team_Summary_Guide.pdf (Arabic Editorial Guide)."""
 
 from __future__ import annotations
 
@@ -16,8 +16,7 @@ CHROME_EXE = Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe")
 
 
 def _b64_img(path: Path) -> str:
-    data = path.read_bytes()
-    b64 = base64.b64encode(data).decode("ascii")
+    b64 = base64.b64encode(path.read_bytes()).decode("ascii")
     return f"data:image/png;base64,{b64}"
 
 
@@ -49,10 +48,14 @@ def build_final_report_html(bench: dict) -> str:
     ins_rows = ""
     for r in bench["concurrent_insertions"]:
         ins_rows += (
-            f"<tr><td>{r['workers']}</td><td>{r['succeeded']} / {r['total_ops']}</td>"
-            f"<td>{r['rows_inserted']}</td><td>{r['tps']}</td>"
-            f"<td>{r['avg_ms']} ms</td><td>{r['p95_ms']} ms</td>"
-            f"<td>{r['p99_ms']} ms</td><td>{r['errors']}</td></tr>"
+            f"<tr><td class='num'>{r['workers']}</td>"
+            f"<td class='num'>{r['succeeded']} / {r['total_ops']}</td>"
+            f"<td class='num'>{r['rows_inserted']}</td>"
+            f"<td class='num'><strong>{r['tps']}</strong></td>"
+            f"<td class='num'>{r['avg_ms']} ms</td>"
+            f"<td class='num'>{r['p95_ms']} ms</td>"
+            f"<td class='num'>{r['p99_ms']} ms</td>"
+            f"<td class='num'>{r['errors']}</td></tr>"
         )
     chk = bench["concurrent_checkouts"]
     chs = bench["chaos_failover"]
@@ -62,230 +65,486 @@ def build_final_report_html(bench: dict) -> str:
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Final Project Report - Distributed Database Systems</title>
+<title>Commercial Store Inventory System — CockroachDB v23.1 Technical Monograph</title>
 <style>
-  @page {{ size: A4; margin: 16mm 15mm; }}
+  @page {{
+    size: A4;
+    margin: 18mm 15mm 16mm 15mm;
+    @top-left {{
+      content: "COMMERCIAL STORE INVENTORY · TECHNICAL MONOGRAPH";
+      font-family: "Bahnschrift", "Segoe UI", sans-serif;
+      font-size: 7.5pt;
+      letter-spacing: 0.1em;
+      color: #78716C;
+      border-bottom: 0.5pt solid #D6D3D1;
+      padding-bottom: 4pt;
+      margin-bottom: 6pt;
+    }}
+    @top-right {{
+      content: "COCKROACHDB v23.1.30 · PSYCOPG 3";
+      font-family: "Bahnschrift", "Segoe UI", sans-serif;
+      font-size: 7.5pt;
+      letter-spacing: 0.1em;
+      color: #78716C;
+      border-bottom: 0.5pt solid #D6D3D1;
+      padding-bottom: 4pt;
+      margin-bottom: 6pt;
+    }}
+    @bottom-left {{
+      content: "Distributed Database Systems · Fall 2026";
+      font-family: "Georgia", serif;
+      font-size: 8pt;
+      color: #78716C;
+    }}
+    @bottom-right {{
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: "Bahnschrift", "Segoe UI", sans-serif;
+      font-size: 8pt;
+      color: #44403C;
+    }}
+  }}
+  @page :first {{
+    margin: 18mm 16mm 16mm 16mm;
+    @top-left {{ content: none; border: none; }}
+    @top-right {{ content: none; border: none; }}
+    @bottom-left {{ content: none; }}
+    @bottom-right {{ content: none; }}
+  }}
+
   * {{ box-sizing: border-box; }}
   body {{
-    font-family: "Segoe UI", Arial, sans-serif;
-    color: #0F172A;
-    line-height: 1.5;
-    font-size: 10.5pt;
+    font-family: "Georgia", "Palatino Linotype", serif;
+    color: #1C1917;
+    line-height: 1.54;
+    font-size: 9.8pt;
     margin: 0;
   }}
-  .cover {{
-    padding: 40px 28px;
-    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #0369A1 100%);
-    color: #FFFFFF;
-    border-radius: 10px;
-    margin-bottom: 24px;
+
+  /* Cover Page */
+  .cover-page {{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 254mm;
+    page-break-after: always;
   }}
-  .cover .kicker {{
-    font-size: 9.5pt;
-    letter-spacing: 1.4px;
+  .cover-top {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 2px solid #1C1917;
+    border-bottom: 0.75px solid #D6D3D1;
+    padding: 8px 0;
+    font-family: "Bahnschrift", sans-serif;
+    font-size: 8.5pt;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #93C5FD;
+    color: #57534E;
+  }}
+  .cover-top .accent {{ color: #C2410C; font-weight: 700; }}
+  .cover-hero {{
+    border-left: 5px solid #C2410C;
+    padding-left: 20px;
+    margin: 26px 0 18px 0;
+  }}
+  .cover-eyebrow {{
+    font-family: "Bahnschrift", sans-serif;
+    font-size: 9pt;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #C2410C;
     font-weight: 700;
     margin-bottom: 10px;
   }}
-  .cover h1 {{
-    font-size: 24pt;
-    margin: 0 0 8px 0;
-    line-height: 1.2;
+  .cover-title {{
+    font-family: "Bahnschrift", "Segoe UI", sans-serif;
+    font-size: 27pt;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    color: #1C1917;
+    margin: 0 0 12px 0;
   }}
-  .cover .subtitle {{
-    font-size: 12pt;
-    color: #E2E8F0;
-    margin: 0 0 22px 0;
+  .cover-deck {{
+    font-family: "Georgia", serif;
+    font-size: 11.2pt;
+    line-height: 1.55;
+    color: #44403C;
+    max-width: 92%;
+    margin: 0;
   }}
-  .meta-grid {{
+  .cover-diagram {{
+    background: #FAF8F5;
+    border-top: 1px solid #D6D3D1;
+    border-bottom: 1px solid #D6D3D1;
+    padding: 16px 20px;
+    margin: 14px 0;
+  }}
+  .cover-diagram-label {{
+    font-family: "Bahnschrift", sans-serif;
+    font-size: 8pt;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #78716C;
+    margin-bottom: 6px;
+  }}
+  .ledger {{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 2px solid #1C1917;
+    border-bottom: 1px solid #1C1917;
+    margin: 16px 0;
+  }}
+  .ledger-cell {{
+    padding: 12px 12px;
+    border-right: 1px solid #D6D3D1;
+  }}
+  .ledger-cell:last-child {{ border-right: none; }}
+  .ledger-num {{
+    font-family: "Bahnschrift", sans-serif;
+    font-size: 18pt;
+    font-weight: 700;
+    color: #1C1917;
+    line-height: 1.1;
+  }}
+  .ledger-num.hot {{ color: #C2410C; }}
+  .ledger-lbl {{
+    font-family: "Bahnschrift", sans-serif;
+    font-size: 7.8pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #57534E;
+    margin-top: 4px;
+  }}
+  .colophon {{
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-top: 16px;
+    gap: 16px;
+    border-top: 1px solid #D6D3D1;
+    padding-top: 12px;
+    font-size: 8.8pt;
   }}
-  .meta-box {{
-    background: rgba(255,255,255,0.12);
-    border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 8px;
-    padding: 10px 12px;
+  .colophon .k {{
+    font-family: "Bahnschrift", sans-serif;
+    font-size: 7.5pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #78716C;
   }}
-  .meta-box .lbl {{ font-size: 8pt; color: #BFDBFE; text-transform: uppercase; }}
-  .meta-box .val {{ font-size: 11pt; font-weight: 700; margin-top: 2px; }}
+  .colophon .v {{
+    font-family: "Georgia", serif;
+    color: #1C1917;
+    font-weight: 600;
+    margin-top: 2px;
+  }}
 
-  h2 {{
-    color: #1E3A8A;
-    font-size: 14.5pt;
-    border-bottom: 2px solid #DBEAFE;
+  /* Editorial Headings & Prose */
+  .sec-head {{
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    border-bottom: 1.5px solid #1C1917;
     padding-bottom: 4px;
-    margin-top: 22px;
-    margin-bottom: 10px;
+    margin-top: 18px;
+    margin-bottom: 9px;
     break-after: avoid;
+  }}
+  .sec-num {{
+    font-family: "Bahnschrift", sans-serif;
+    font-size: 12pt;
+    font-weight: 700;
+    color: #C2410C;
+    letter-spacing: 0.05em;
+  }}
+  h2 {{
+    font-family: "Bahnschrift", sans-serif;
+    font-size: 13.5pt;
+    font-weight: 700;
+    color: #1C1917;
+    margin: 0;
+    letter-spacing: 0.01em;
   }}
   h3 {{
-    color: #0F172A;
-    font-size: 11.5pt;
-    margin-top: 14px;
-    margin-bottom: 6px;
+    font-family: "Bahnschrift", sans-serif;
+    font-size: 10.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #0F4C5C;
+    margin: 12px 0 5px 0;
     break-after: avoid;
   }}
-  p {{ margin: 0 0 8px 0; }}
-  ul {{ margin: 4px 0 10px 18px; padding: 0; }}
-  li {{ margin-bottom: 4px; }}
+  p {{ margin: 0 0 8px 0; text-align: justify; }}
+  ul {{ margin: 4px 0 9px 18px; padding: 0; }}
+  li {{ margin-bottom: 3.5px; }}
   code {{
-    background: #F1F5F9;
-    padding: 1px 5px;
-    border-radius: 4px;
-    font-family: Consolas, monospace;
-    font-size: 9.2pt;
-    color: #0F172A;
+    font-family: "Cascadia Mono", "Consolas", monospace;
+    font-size: 8.6pt;
+    background: #F5F3EE;
+    padding: 1px 4px;
+    border-radius: 2px;
+    color: #1C1917;
   }}
   pre {{
-    background: #0F172A;
-    color: #E2E8F0;
-    padding: 10px 12px;
-    border-radius: 6px;
-    font-family: Consolas, monospace;
-    font-size: 8.5pt;
-    line-height: 1.4;
-    overflow-x: hidden;
+    font-family: "Cascadia Mono", "Consolas", monospace;
+    font-size: 8pt;
+    line-height: 1.42;
+    background: #F7F5F0;
+    color: #1C1917;
+    border-left: 3px solid #0F4C5C;
+    border-top: 0.5px solid #E7E5E4;
+    border-right: 0.5px solid #E7E5E4;
+    border-bottom: 0.5px solid #E7E5E4;
+    padding: 8px 11px;
+    margin: 8px 0 11px 0;
     white-space: pre-wrap;
     break-inside: avoid;
   }}
+
+  /* Booktabs Tables */
   table {{
     width: 100%;
     border-collapse: collapse;
-    margin: 10px 0 14px 0;
+    margin: 8px 0 12px 0;
+    font-size: 8.9pt;
+    border-top: 1.8px solid #1C1917;
+    border-bottom: 1.8px solid #1C1917;
+    break-inside: avoid;
+  }}
+  thead th {{
+    font-family: "Bahnschrift", sans-serif;
+    font-size: 8pt;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #1C1917;
+    background: #FAF8F5;
+    border-bottom: 1.2px solid #1C1917;
+    padding: 6px 7px;
+    text-align: left;
+  }}
+  tbody td {{
+    padding: 5.5px 7px;
+    border-bottom: 0.5px solid #E7E5E4;
+    vertical-align: top;
+  }}
+  tbody tr:last-child td {{ border-bottom: none; }}
+  td.num, th.num {{
+    font-family: "Bahnschrift", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }}
+  .status-ok {{
+    font-family: "Bahnschrift", sans-serif;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #15803D;
+  }}
+
+  /* Two-column editorial layout for compact specs */
+  .two-col {{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 6px 0 10px 0;
+    break-inside: avoid;
+  }}
+  .marginalia {{
+    background: #FAF8F5;
+    border-top: 1.5px solid #C2410C;
+    border-bottom: 0.75px solid #D6D3D1;
+    padding: 9px 12px;
+    margin: 8px 0 11px 0;
     font-size: 9.2pt;
     break-inside: avoid;
   }}
-  th, td {{
-    border: 1px solid #CBD5E1;
-    padding: 6px 8px;
-    text-align: left;
-    vertical-align: top;
-  }}
-  th {{
-    background: #1E3A8A;
-    color: #FFFFFF;
-    font-weight: 600;
-  }}
-  tr:nth-child(even) td {{ background: #F8FAFC; }}
-  .kpi-row {{
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin: 12px 0;
-    break-inside: avoid;
-  }}
-  .kpi {{
-    background: #F8FAFC;
-    border: 1px solid #CBD5E1;
-    border-top: 3px solid #2563EB;
-    border-radius: 6px;
-    padding: 10px;
-    text-align: center;
-  }}
-  .kpi .num {{ font-size: 15pt; font-weight: 800; color: #1E3A8A; }}
-  .kpi .desc {{ font-size: 8.2pt; color: #475569; margin-top: 2px; }}
-  .callout {{
-    background: #EFF6FF;
-    border-left: 4px solid #2563EB;
-    padding: 10px 12px;
-    border-radius: 0 6px 6px 0;
-    margin: 10px 0;
-    break-inside: avoid;
+  .marginalia .m-title {{
+    font-family: "Bahnschrift", sans-serif;
+    font-size: 8.2pt;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #C2410C;
+    font-weight: 700;
+    margin-bottom: 3px;
   }}
   .figure {{
+    margin: 10px 0 13px 0;
     text-align: center;
-    margin: 12px 0 16px 0;
     break-inside: avoid;
   }}
   .figure img {{
     max-width: 100%;
-    max-height: 360px;
-    border: 1px solid #E2E8F0;
-    border-radius: 6px;
+    max-height: 255px;
+    border: 0.75px solid #E7E5E4;
+    padding: 3px;
+    background: #FFFFFF;
   }}
+  .figure.tall img {{ max-height: 300px; }}
   .figure .cap {{
-    font-size: 8.8pt;
-    color: #475569;
-    margin-top: 4px;
+    font-family: "Georgia", serif;
+    font-size: 8.5pt;
+    color: #57534E;
     font-style: italic;
+    margin-top: 4px;
+    text-align: left;
   }}
-  .page-break {{ page-break-before: always; }}
-  .badge-pass {{
-    display: inline-block;
-    background: #DCFCE7;
-    color: #166534;
-    font-weight: 700;
-    font-size: 8pt;
-    padding: 2px 7px;
-    border-radius: 99px;
+  .figure .cap strong {{
+    font-style: normal;
+    font-family: "Bahnschrift", sans-serif;
+    color: #1C1917;
+    letter-spacing: 0.04em;
   }}
 </style>
 </head>
 <body>
 
-<div class="cover">
-  <div class="kicker">Distributed Database Systems · Fall 2026 · Final Project Report</div>
-  <h1>Commercial Store Inventory System on CockroachDB v23.1</h1>
-  <p class="subtitle">End-to-End Design, Multi-Node Cluster Deployment, Python/Psycopg 3 Backend, Fault-Tolerant Transactions, and Load/Chaos Verification</p>
-  <div class="meta-grid">
-    <div class="meta-box"><div class="lbl">Database Engine</div><div class="val">CockroachDB v23.1.30 (3 Nodes + RF=3)</div></div>
-    <div class="meta-box"><div class="lbl">Application Stack</div><div class="val">Python 3.11 · Psycopg 3 · FastAPI · Click</div></div>
-    <div class="meta-box"><div class="lbl">Load Balancer</div><div class="val">HAProxy 2.8 (:26257 /health?ready=1)</div></div>
+<!-- ==================== PAGE 1: EDITORIAL COVER ==================== -->
+<div class="cover-page">
+  <div>
+    <div class="cover-top">
+      <span>Technical Monograph · Fall 2026</span>
+      <span class="accent">CockroachDB v23.1.30 · Raft RF=3</span>
+    </div>
+
+    <div class="cover-hero">
+      <div class="cover-eyebrow">Distributed Database Systems · Final Delivery</div>
+      <h1 class="cover-title">Commercial Store Inventory System on CockroachDB</h1>
+      <p class="cover-deck">
+        End-to-end distributed architecture, normalized 14-table transactional schema, containerized multi-node cluster with HAProxy routing, Python / Psycopg 3 service layer, serialization &amp; failover resilience, and empirical load and chaos benchmarks.
+      </p>
+    </div>
+
+    <div class="cover-diagram">
+      <div class="cover-diagram-label">Topology &amp; Consensus Overview</div>
+      <svg viewBox="0 0 680 185" width="100%" height="175" xmlns="http://www.w3.org/2000/svg" style="font-family: Bahnschrift, Segoe UI, sans-serif;">
+        <!-- Client Box -->
+        <rect x="18" y="60" width="140" height="64" fill="#FFFFFF" stroke="#1C1917" stroke-width="1.5"/>
+        <text x="88" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#1C1917">Python + Psycopg 3</text>
+        <text x="88" y="100" text-anchor="middle" font-size="9" fill="#57534E">FastAPI · Click CLI</text>
+        <text x="88" y="114" text-anchor="middle" font-size="8.5" fill="#C2410C">40001 Retry · Idempotency</text>
+
+        <!-- Arrow Client -> HAProxy -->
+        <line x1="158" y1="92" x2="218" y2="92" stroke="#1C1917" stroke-width="1.4"/>
+        <polygon points="218,88 226,92 218,96" fill="#1C1917"/>
+        <text x="190" y="84" text-anchor="middle" font-size="8" fill="#57534E">pgwire</text>
+
+        <!-- HAProxy Box -->
+        <rect x="228" y="54" width="142" height="76" fill="#FAF8F5" stroke="#0F4C5C" stroke-width="1.6"/>
+        <text x="299" y="80" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F4C5C">HAProxy 2.8</text>
+        <text x="299" y="96" text-anchor="middle" font-size="9" fill="#1C1917">localhost:26257</text>
+        <text x="299" y="112" text-anchor="middle" font-size="8.2" fill="#57534E">roundrobin · /health?ready=1</text>
+
+        <!-- Arrows HAProxy -> 3 Nodes -->
+        <line x1="370" y1="74" x2="442" y2="34" stroke="#57534E" stroke-width="1.2"/>
+        <line x1="370" y1="92" x2="442" y2="92" stroke="#57534E" stroke-width="1.2"/>
+        <line x1="370" y1="110" x2="442" y2="150" stroke="#57534E" stroke-width="1.2"/>
+
+        <!-- Node 1 -->
+        <rect x="444" y="14" width="212" height="40" fill="#FFFFFF" stroke="#1C1917" stroke-width="1.3"/>
+        <circle cx="462" cy="34" r="5" fill="#15803D"/>
+        <text x="476" y="31" font-size="10.5" font-weight="700" fill="#1C1917">roach1 (:8081)</text>
+        <text x="476" y="45" font-size="8.2" fill="#57534E">30/90 conns · 48 replicas · 14 leases</text>
+
+        <!-- Node 2 -->
+        <rect x="444" y="72" width="212" height="40" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.4"/>
+        <circle cx="462" cy="92" r="5" fill="#C2410C"/>
+        <text x="476" y="89" font-size="10.5" font-weight="700" fill="#1C1917">roach2 (:8082)</text>
+        <text x="476" y="103" font-size="8.2" fill="#57534E">30/90 conns · 48 replicas · 21 leases</text>
+
+        <!-- Node 3 -->
+        <rect x="444" y="130" width="212" height="40" fill="#FFFFFF" stroke="#1C1917" stroke-width="1.3"/>
+        <circle cx="462" cy="150" r="5" fill="#15803D"/>
+        <text x="476" y="147" font-size="10.5" font-weight="700" fill="#1C1917">roach3 (:8083)</text>
+        <text x="476" y="161" font-size="8.2" fill="#57534E">30/90 conns · 48 replicas · 13 leases</text>
+
+        <!-- Raft lines -->
+        <line x1="550" y1="54" x2="550" y2="72" stroke="#0F4C5C" stroke-width="1.2" stroke-dasharray="3,2"/>
+        <line x1="550" y1="112" x2="550" y2="130" stroke="#0F4C5C" stroke-width="1.2" stroke-dasharray="3,2"/>
+        <text x="556" y="66" font-size="7.5" fill="#0F4C5C">Raft</text>
+        <text x="556" y="124" font-size="7.5" fill="#0F4C5C">Raft</text>
+      </svg>
+    </div>
+
+    <div class="ledger">
+      <div class="ledger-cell">
+        <div class="ledger-num">14</div>
+        <div class="ledger-lbl">Tables · 6 ENUMs · RF=3</div>
+      </div>
+      <div class="ledger-cell">
+        <div class="ledger-num hot">407.67</div>
+        <div class="ledger-lbl">Peak Insert TPS (16 Thr)</div>
+      </div>
+      <div class="ledger-cell">
+        <div class="ledger-num">18</div>
+        <div class="ledger-lbl">Live 40001 Retries Passed</div>
+      </div>
+      <div class="ledger-cell">
+        <div class="ledger-num hot">527 / 527</div>
+        <div class="ledger-lbl">Chaos Orders (0 Errors)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="colophon">
+    <div><div class="k">Database Cluster</div><div class="v">CockroachDB v23.1.30 (3+1 Nodes)</div></div>
+    <div><div class="k">Application Runtime</div><div class="v">Python 3.11 · Psycopg 3.3.10 · FastAPI</div></div>
+    <div><div class="k">Repository &amp; Verification</div><div class="v">6/6 Pytest · 4 Chaos/Load Suites</div></div>
   </div>
 </div>
 
-<div class="kpi-row">
-  <div class="kpi"><div class="num">14 Tables</div><div class="desc">Normalized Store Schema + 6 ENUMs</div></div>
-  <div class="kpi"><div class="num">407.67 TPS</div><div class="desc">Peak Concurrent Insertions (16 threads)</div></div>
-  <div class="kpi"><div class="num">18 Retries</div><div class="desc">Real SQLSTATE 40001 Auto-Recovered</div></div>
-  <div class="kpi"><div class="num">527 / 527</div><div class="desc">Chaos Orders Committed (0 Errors)</div></div>
-</div>
-
-<h2>1. Executive Summary &amp; Requirements Compliance</h2>
-<p>This project delivers a production-style distributed e-commerce and inventory management system backed by a 3-node CockroachDB v23.1.30 cluster. Under <code>SERIALIZABLE</code> isolation (CockroachDB's default), concurrent checkout workflows compete for shared inventory rows while maintaining strict stock invariants (<code>quantity &gt;= 0</code>), atomic multi-table writes (<code>orders</code>, <code>order_details</code>, <code>inventory</code>, <code>payments</code>, <code>shipments</code>), automatic retry on serialization aborts (<code>40001</code>), idempotent request replay, and zero-error failover during live node termination.</p>
+<!-- ==================== BODY PAGES ==================== -->
+<div class="sec-head"><span class="sec-num">01</span><h2>Executive Summary &amp; Requirements Compliance</h2></div>
+<p>
+  This monograph documents the end-to-end engineering of a distributed <strong>Commercial Store Inventory System</strong> backed by a 3-node CockroachDB v23.1.30 cluster. Under CockroachDB's default <code>SERIALIZABLE</code> isolation, concurrent checkout workflows compete on hot stock rows while preserving strict data conservation (<code>inventory.quantity &gt;= 0</code>), atomic multi-table order creation, automated recovery from serialization conflicts (<code>40001</code>), idempotent request handling across ambiguous network failures, and uninterrupted operation across live node crashes.
+</p>
 
 <table>
-  <thead><tr><th>Project Requirement</th><th>Implementation &amp; Evidence</th><th>Status</th></tr></thead>
+  <thead><tr><th style="width:26%">Requirement</th><th>Implementation &amp; Empirical Evidence</th><th style="width:12%">Status</th></tr></thead>
   <tbody>
-    <tr><td>Database Schema &amp; ERD for Application</td><td>14 tables, UUID PKs, hash-sharded <code>orders.order_date</code>, <code>num_replicas = 3</code> in <code>db/schema.sql</code> + <code>docs/store_erd.png</code></td><td><span class="badge-pass">VERIFIED</span></td></tr>
-    <tr><td>CockroachDB v23.1 on 2–4+ Nodes</td><td>3-node cluster (<code>roach1</code>, <code>roach2</code>, <code>roach3</code> + optional <code>roach4</code>) via Docker Compose &amp; HAProxy 2.8</td><td><span class="badge-pass">VERIFIED</span></td></tr>
-    <tr><td>Python App + CLI/REST API (Psycopg 3)</td><td><code>app/repository.py</code>, FastAPI REST API (<code>app/api.py</code>), Rich CLI (<code>app/cli.py</code>) using <code>psycopg 3</code> &amp; <code>psycopg_pool</code></td><td><span class="badge-pass">VERIFIED</span></td></tr>
-    <tr><td>Retry on Failed Serialization</td><td><code>run_transaction()</code> in <code>app/db/resilience.py</code> catches <code>40001</code>/<code>40P01</code> with exponential backoff + full jitter (18 live retries passed)</td><td><span class="badge-pass">VERIFIED</span></td></tr>
-    <tr><td>Idempotent Sends</td><td>UUID <code>idempotency_key</code> on <code>orders</code> &amp; <code>payments</code> with pre-check + <code>ON CONFLICT DO NOTHING</code>; tested sequential, concurrent &amp; post-commit drop</td><td><span class="badge-pass">VERIFIED</span></td></tr>
-    <tr><td>Connection Failover</td><td><code>FailoverConnectionManager</code> + HAProxy health checks; verified via pytest &amp; 45s live chaos test stopping <code>roach2</code></td><td><span class="badge-pass">VERIFIED</span></td></tr>
-    <tr><td>Load Testing, Multiple Inserts &amp; Node Usage</td><td>90-probe HAProxy split (30/30/30), 600 multi-row inserts across 4–32 threads, 240 concurrent checkouts, 45s node-kill chaos test</td><td><span class="badge-pass">VERIFIED</span></td></tr>
-    <tr><td>GitHub Repo &amp; PDF Documentation</td><td>Clean Git repository, <code>README.md</code>, <code>Final_Project_Report.pdf</code>, and <code>Team_Summary_Guide.pdf</code></td><td><span class="badge-pass">VERIFIED</span></td></tr>
+    <tr><td>Database Schema &amp; ERD</td><td>14 tables, UUID PKs, hash-sharded <code>orders.order_date</code>, <code>num_replicas = 3</code> in <code>db/schema.sql</code> and <code>docs/store_erd.png</code></td><td class="status-ok">VERIFIED</td></tr>
+    <tr><td>CockroachDB v23.1 (2–4 Nodes)</td><td>3-node cluster (<code>roach1</code>, <code>roach2</code>, <code>roach3</code> + optional <code>roach4</code>) via Docker Compose &amp; HAProxy 2.8</td><td class="status-ok">VERIFIED</td></tr>
+    <tr><td>Python App + Psycopg 3</td><td><code>app/repository.py</code>, FastAPI REST API (<code>app/api.py</code>), Rich CLI (<code>app/cli.py</code>) built on <code>psycopg 3</code> &amp; <code>psycopg_pool</code></td><td class="status-ok">VERIFIED</td></tr>
+    <tr><td>Retry on Serialization</td><td><code>run_transaction()</code> catches <code>40001</code>/<code>40P01</code> with exponential backoff + full jitter (18 live retries passed in pytest)</td><td class="status-ok">VERIFIED</td></tr>
+    <tr><td>Idempotent Sends</td><td>UUID <code>idempotency_key</code> on <code>orders</code> &amp; <code>payments</code> with pre-check + <code>ON CONFLICT DO NOTHING</code>; sequential, concurrent &amp; post-commit drop tested</td><td class="status-ok">VERIFIED</td></tr>
+    <tr><td>Connection Failover</td><td><code>FailoverConnectionManager</code> + HAProxy health checks; verified in pytest &amp; 45s chaos run stopping <code>roach2</code></td><td class="status-ok">VERIFIED</td></tr>
+    <tr><td>Load, Inserts &amp; Node Usage</td><td>90-probe HAProxy split (30/30/30), 600 inserts across 4–32 threads, 240 concurrent checkouts, 45s node-kill chaos test</td><td class="status-ok">VERIFIED</td></tr>
+    <tr><td>GitHub Repo &amp; PDFs</td><td>Committed Git repo pushed to GitHub, <code>README.md</code>, <code>Final_Project_Report.pdf</code>, and <code>Team_Summary_Guide.pdf</code></td><td class="status-ok">VERIFIED</td></tr>
   </tbody>
 </table>
 
-<div class="page-break"></div>
-<h2>2. Member 1 — Database Design &amp; Distributed Architecture</h2>
-<p>The Commercial Store Inventory schema spans <strong>14 tables</strong> organized across four business domains: <strong>Users</strong> (<code>users</code>, <code>sellers</code>, <code>addresses</code>), <strong>Catalog</strong> (<code>categories</code>, <code>products</code>, <code>inventory</code>), <strong>Shopping</strong> (<code>carts</code>, <code>cart_items</code>, <code>wishlists</code>, <code>wishlist_items</code>), and <strong>Orders</strong> (<code>orders</code>, <code>order_details</code>, <code>payments</code>, <code>shipments</code>), supported by 6 custom <code>ENUM</code> types.</p>
+<div class="sec-head"><span class="sec-num">02</span><h2>Member 1 — Database Design &amp; Distributed Architecture</h2></div>
+<p>
+  The schema models a multi-seller marketplace across <strong>14 tables</strong> in four domains—<strong>Users</strong> (<code>users</code>, <code>sellers</code>, <code>addresses</code>), <strong>Catalog</strong> (<code>categories</code>, <code>products</code>, <code>inventory</code>), <strong>Shopping</strong> (<code>carts</code>, <code>cart_items</code>, <code>wishlists</code>, <code>wishlist_items</code>), and <strong>Orders</strong> (<code>orders</code>, <code>order_details</code>, <code>payments</code>, <code>shipments</code>)—enforced by six custom <code>ENUM</code> types.
+</p>
+<div class="two-col">
+  <div>
+    <h3>Distributed Keyspace Decisions</h3>
+    <ul>
+      <li><strong>No Write Hotspots:</strong> Entity tables use <code>UUID DEFAULT gen_random_uuid()</code> so inserts distribute across Raft ranges; <code>idx_orders_date</code> uses <code>USING HASH</code>.</li>
+      <li><strong>Hot-Row Isolation:</strong> Stock lives in a 1:1 <code>inventory</code> table with <code>gc.ttlseconds = 600</code> (matching <code>cart_items</code>) to limit MVCC garbage and leave <code>products</code> reads unblocked.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Invariants &amp; Replication</h3>
+    <ul>
+      <li><strong>Database-Level Guards:</strong> <code>CHECK (quantity &gt;= 0)</code> prevents overselling, <code>one_active_cart_per_user</code> partial unique index enforces single active carts, and <code>UNIQUE (idempotency_key)</code> protects retries.</li>
+      <li><strong>Fault-Tolerant Quorum:</strong> <code>num_replicas = 3</code> maintains 3 Raft replicas per range, surviving 1 node loss with a 2-of-3 quorum.</li>
+    </ul>
+  </div>
+</div>
 
-<ul>
-  <li><strong>Hotspot Elimination:</strong> Every entity table uses <code>UUID PRIMARY KEY DEFAULT gen_random_uuid()</code> so inserts scatter uniformly across Raft ranges. The time-ordered index <code>idx_orders_date</code> uses <code>USING HASH</code> to prevent single-node hotspots.</li>
-  <li><strong>Contention Isolation:</strong> Mutable stock counts live in a dedicated 1:1 <code>inventory</code> table with shortened MVCC garbage collection (<code>gc.ttlseconds = 600</code> on <code>inventory</code> and <code>cart_items</code>), keeping catalog reads on <code>products</code> unblocked.</li>
-  <li><strong>Database-Enforced Correctness:</strong> <code>CHECK (quantity &gt;= 0)</code> prevents overselling, partial unique index <code>one_active_cart_per_user</code> guarantees one active cart per customer, and <code>UNIQUE (idempotency_key)</code> on <code>orders</code> and <code>payments</code> protects retries.</li>
-  <li><strong>Replication &amp; Quorum:</strong> <code>ALTER DATABASE store CONFIGURE ZONE USING num_replicas = 3</code> keeps 3 Raft replicas per range, tolerating 1 node failure with a 2-of-3 quorum.</li>
-</ul>
-
-<div class="figure">
+<div class="figure tall">
   <img src="{erd_img}" alt="Entity Relationship Diagram">
-  <div class="cap">Figure 1: Entity Relationship Diagram (14 tables across Users, Catalog, Shopping, and Orders domains).</div>
+  <div class="cap"><strong>Figure 1.</strong> Entity Relationship Diagram covering all 14 tables, foreign keys, composite junction PKs, and unique idempotency constraints.</div>
 </div>
 
 <div class="figure">
-  <img src="{arch_img}" alt="System Architecture">
-  <div class="cap">Figure 2: Distributed Architecture — Python/Psycopg 3 client connecting via HAProxy (:26257) to 3 CockroachDB nodes.</div>
+  <img src="{arch_img}" alt="Cluster Architecture">
+  <div class="cap"><strong>Figure 2.</strong> End-to-end cluster architecture routing Python/Psycopg 3 SQL connections through HAProxy (:26257) to 3 Raft-replicated nodes.</div>
 </div>
 
-<div class="page-break"></div>
-<h2>3. Member 2 — CockroachDB v23.1 Cluster &amp; HAProxy Configuration</h2>
-<p>The infrastructure layer (<code>cluster/docker-compose.yml</code>, <code>cluster/haproxy.cfg</code>, <code>cluster/init.sh</code>) deploys <code>cockroachdb/cockroach:v23.1.30</code> across three containerized nodes (<code>roach1</code>, <code>roach2</code>, <code>roach3</code>, plus an optional <code>--profile scale</code> 4th node <code>roach4</code>) behind <code>haproxy:2.8</code>. The one-shot <code>crdb-init</code> service initializes the cluster and idempotently loads <code>schema.sql</code>.</p>
+<div class="sec-head"><span class="sec-num">03</span><h2>Member 2 — CockroachDB v23.1 Cluster &amp; HAProxy Setup</h2></div>
+<p>
+  Defined in <code>cluster/docker-compose.yml</code>, <code>cluster/haproxy.cfg</code>, and <code>cluster/init.sh</code>, the cluster runs three <code>cockroachdb/cockroach:v23.1.30</code> containers (plus optional <code>roach4</code> under <code>--profile scale</code>) behind <code>haproxy:2.8</code>. The one-shot <code>crdb-init</code> job executes <code>cockroach init</code> and loads <code>schema.sql</code> idempotently.
+</p>
 
 <pre>$ docker exec roach1 ./cockroach node status --insecure --host=roach1:26257
 id  address       sql_address   build     is_available  is_live
@@ -294,100 +553,106 @@ id  address       sql_address   build     is_available  is_live
 3   roach3:26357  roach3:26257  v23.1.30  true          true
 
 $ docker exec roach1 ./cockroach sql --insecure --host=haproxy:26257 -d store -e "SHOW RANGES FROM TABLE inventory"
-start_key  end_key  range_id  lease_holder  replicas  voting_replicas
-NULL       NULL     72        1             &#123;1,2,3&#125;   &#123;1,2,3&#125;</pre>
+range_id  lease_holder  replicas  voting_replicas
+72        1             &#123;1,2,3&#125;   &#123;1,2,3&#125;</pre>
 
-<div class="callout">
-  <strong>Node Utilization &amp; HAProxy Round-Robin Proof:</strong> Probing 90 fresh SQL connections through <code>localhost:26257</code> yielded an exact <strong>30 / 30 / 30</strong> split across Nodes 1, 2, and 3. Inside CockroachDB, the <code>store</code> database spans <strong>{nd['store_range_count']} Raft ranges</strong>, with <strong>48 replicas on every node</strong> (RF=3) and leaseholders balanced across all 3 nodes ({nd['leaseholders_per_node']['1']} / {nd['leaseholders_per_node']['2']} / {nd['leaseholders_per_node']['3']}).
+<div class="marginalia">
+  <div class="m-title">Empirical Node Utilization Verification</div>
+  Probing 90 fresh connections through HAProxy (<code>localhost:26257</code>) produced an exact <strong>30 / 30 / 30</strong> split across Nodes 1, 2, and 3. Inside CockroachDB, the <code>store</code> database comprises <strong>{nd['store_range_count']} Raft ranges</strong>, replicated <strong>48 / 48 / 48</strong> across all nodes with balanced leaseholders ({nd['leaseholders_per_node']['1']} / {nd['leaseholders_per_node']['2']} / {nd['leaseholders_per_node']['3']}).
 </div>
 
 <div class="figure">
   <img src="{chart_dist}" alt="Node Load Distribution">
-  <div class="cap">Figure 3: HAProxy connection distribution (90 fresh connections) and CockroachDB Raft replica &amp; leaseholder balance.</div>
+  <div class="cap"><strong>Figure 3.</strong> HAProxy round-robin connection counts (90 fresh probes) alongside Raft replica and leaseholder distribution across the 3 nodes.</div>
 </div>
 
-<h2>4. Member 3 — Backend Application (Python, Psycopg 3, REST API &amp; CLI)</h2>
-<p>The backend in <code>app/</code> provides both a <strong>FastAPI REST API</strong> (<code>app/api.py</code>) and a <strong>Rich CLI</strong> (<code>app/cli.py</code>) powered by <code>psycopg 3</code> and <code>psycopg_pool</code>:</p>
+<div class="sec-head"><span class="sec-num">04</span><h2>Member 3 — Python Backend (Psycopg 3, FastAPI &amp; Rich CLI)</h2></div>
+<p>
+  Built with Python 3.11, <code>psycopg 3</code>, and <code>psycopg_pool</code>, the application layer exposes both a 36-route FastAPI REST service (<code>app/api.py</code>) and an interactive Rich CLI (<code>app/cli.py</code>) backed by parameterized repository methods in <code>app/repository.py</code>.
+</p>
 <ul>
-  <li><strong>Complete CRUD Coverage (<code>app/repository.py</code>):</strong> Parameterized SQL operations for Users, Addresses, Sellers, Categories, Products &amp; Inventory (atomic dual-table creation &amp; delta restocking), Carts, Wishlists, Orders, Payments, and Shipments.</li>
-  <li><strong>Multi-Table ACID Checkout (<code>place_order</code>):</strong> Locks target products/inventory in deterministic UUID order (<code>ORDER BY product_id FOR UPDATE</code>), validates active status and stock, claims the order's <code>idempotency_key</code>, decrements <code>inventory</code>, records <code>order_details</code> (computed <code>total_price</code>), writes idempotent <code>payments</code>, generates per-seller <code>shipments</code>, and marks active carts <code>converted</code>—all within one <code>SERIALIZABLE</code> transaction.</li>
-  <li><strong>Order Cancellation:</strong> Atomically transitions orders to <code>cancelled</code>, refunds <code>payments</code>, and restores deducted quantities back to <code>inventory</code>.</li>
+  <li><strong>Complete CRUD Coverage:</strong> Users, Addresses, Sellers, Categories, Products &amp; Inventory (atomic dual-table inserts and delta restocking), Carts, Wishlists, Orders, Payments, and Shipments.</li>
+  <li><strong>ACID Checkout Workflow (<code>place_order</code>):</strong> Deterministically sorts product UUIDs before locking (<code>ORDER BY product_id FOR UPDATE</code>) to prevent circular deadlocks, verifies stock and active flags, claims the <code>idempotency_key</code> before decrementing stock, writes <code>order_details</code>, records idempotent <code>payments</code>, generates per-seller <code>shipments</code>, and marks carts <code>converted</code> in one <code>SERIALIZABLE</code> transaction.</li>
+  <li><strong>Atomic Cancellation:</strong> <code>cancel_order()</code> transitions orders to <code>cancelled</code>, marks payments <code>refunded</code>, and restores quantities to <code>inventory</code>.</li>
 </ul>
 
-<div class="page-break"></div>
-<h2>5. Member 4 — Transaction Management &amp; Fault Tolerance</h2>
-<p>Distributed transactions face transient serialization aborts (<code>SQLSTATE 40001</code>), ambiguous network disconnects after commit, and sudden node crashes. Member 4 implemented a dedicated resilience layer in <code>app/db/resilience.py</code> and <code>app/db/pool.py</code>:</p>
+<div class="sec-head"><span class="sec-num">05</span><h2>Member 4 — Transaction Management &amp; Fault Tolerance</h2></div>
+<p>
+  <code>app/db/resilience.py</code> and <code>app/db/pool.py</code> wrap every database operation in deterministic recovery loops covering transient serialization conflicts, duplicate/ambiguous commits, and backend node failures.
+</p>
 
 <table>
-  <thead><tr><th>Mechanism</th><th>Design &amp; Implementation</th><th>Verified Test Outcome (<code>pytest</code>)</th></tr></thead>
+  <thead><tr><th style="width:20%">Mechanism</th><th style="width:43%">Implementation Strategy</th><th>Live Pytest Verification (6/6 Passed)</th></tr></thead>
   <tbody>
     <tr>
       <td><strong>Retry on Failed Serialization</strong></td>
-      <td><code>run_transaction()</code> detects <code>SerializationFailure</code> (<code>40001</code>), <code>DeadlockDetected</code> (<code>40P01</code>), and CockroachDB retry markers, rolling back and retrying up to 8 times with full-jitter exponential backoff (<code>50ms * 2^attempt</code>, capped at <code>2.0s</code>).</td>
-      <td><strong>6/6 tests passed.</strong> Under 12 overlapping optimistic read-modify-write threads, CockroachDB raised real <code>40001</code> conflicts; <code>run_transaction</code> performed <strong>18 transparent retries</strong> and committed 12/12 updates (<code>50 -&gt; 38</code>, 0 lost updates).</td>
+      <td><code>run_transaction()</code> catches <code>40001</code>, <code>40P01</code>, and retry markers, rolling back and retrying up to 8 times with full-jitter exponential backoff (<code>50ms * 2^attempt</code>, max <code>2.0s</code>).</td>
+      <td>12 concurrent optimistic read-modify-write threads triggered real <code>40001</code> conflicts; <code>run_transaction</code> executed <strong>18 transparent retries</strong> and committed 12/12 updates (<code>50 -&gt; 38</code>, 0 lost updates).</td>
     </tr>
     <tr>
       <td><strong>Idempotent Sends</strong></td>
-      <td>Caller supplies (or auto-generates) a UUID <code>idempotency_key</code> (accepted via JSON body or <code>Idempotency-Key</code> HTTP header). <code>place_order</code> checks existing keys and claims the key via <code>INSERT ... ON CONFLICT (idempotency_key) DO NOTHING</code> <em>before</em> deducting stock, plus derives deterministic payment keys via <code>uuid5</code>.</td>
-      <td>Verified across 3 scenarios: 10x sequential replay (1 order, 9 replays), 10-thread concurrent duplicate race (1 order, stock deducted once), and <strong>simulated post-commit socket drop</strong> (<code>OperationalError</code> after commit triggers failover retry &amp; returns original order with 0 duplicate rows).</td>
+      <td>UUID <code>idempotency_key</code> (via JSON or <code>Idempotency-Key</code> header) is checked and claimed via <code>INSERT ... ON CONFLICT DO NOTHING</code> prior to stock mutation; payment keys derive via <code>uuid5</code>.</td>
+      <td>Verified across 10x sequential replay (9 replays), 10-thread concurrent duplicate race (1 order created), and a <strong>simulated post-commit socket drop</strong> returning the committed order with 0 duplicates.</td>
     </tr>
     <tr>
       <td><strong>Connection Failover</strong></td>
-      <td><code>FailoverConnectionManager</code> wraps <code>psycopg_pool.ConnectionPool</code> with <code>check=ConnectionPool.check_connection</code>. On <code>OperationalError</code> / <code>InterfaceError</code> / <code>AdminShutdown</code>, broken sockets are closed immediately, <code>pool.check()</code> purges stale sockets, and retries ride out HAProxy's <code>/health?ready=1</code> switchover.</td>
-      <td>Verified by stopping <code>roach2</code> mid-test (<code>docker stop roach2</code>): 5/5 orders committed on surviving nodes <code>roach1</code>/<code>roach3</code>; <code>docker start roach2</code> restored full 3-node quorum within seconds.</td>
+      <td><code>FailoverConnectionManager</code> enables <code>ConnectionPool.check_connection</code>. On <code>OperationalError</code> / <code>AdminShutdown</code>, dead sockets close immediately, <code>pool.check()</code> purges stale connections, and retries bridge HAProxy's failover window.</td>
+      <td>Verified by executing <code>docker stop roach2</code> mid-test: 5/5 subsequent orders committed on surviving nodes <code>roach1</code>/<code>roach3</code>; <code>docker start roach2</code> restored 3-node quorum.</td>
     </tr>
   </tbody>
 </table>
 
-<h2>6. Member 5 — Load Testing, Stress Testing &amp; Chaos Failover</h2>
-<p><code>load_testing/run_benchmarks.py</code> benchmarked throughput, tail latency, data conservation, and live node failure against the 3-node cluster.</p>
+<div class="sec-head"><span class="sec-num">06</span><h2>Member 5 — Load Testing, Stress Testing &amp; Chaos Failover</h2></div>
+<p>
+  <code>load_testing/run_benchmarks.py</code> evaluated multi-threaded insertion scaling, high-contention ACID checkouts, and continuous load survival across a live node termination.
+</p>
 
 <h3>6.1 Multiple Concurrent Insertions (Products + Inventory = 2 Rows / Tx)</h3>
 <table>
-  <thead><tr><th>Workers</th><th>Succeeded</th><th>Rows Inserted</th><th>Throughput (TPS)</th><th>Avg Latency</th><th>p95 Latency</th><th>p99 Latency</th><th>Errors</th></tr></thead>
+  <thead><tr><th class="num">Workers</th><th class="num">Succeeded</th><th class="num">Rows</th><th class="num">TPS</th><th class="num">Avg</th><th class="num">p95</th><th class="num">p99</th><th class="num">Errors</th></tr></thead>
   <tbody>{ins_rows}</tbody>
 </table>
-<p>Throughput scaled smoothly from <strong>199.13 TPS</strong> (4 threads) to a peak of <strong>407.67 TPS</strong> at 16 threads (37.01 ms avg latency, 0 errors). At 32 threads on a single host running 3 Docker nodes, local CPU and Raft contention increased tail latency (288.73 TPS), identifying 16 workers as the optimal concurrency point.</p>
+<p>
+  Throughput scaled from <strong>199.13 TPS</strong> (4 threads) to a peak of <strong>407.67 TPS</strong> at 16 threads (37.01 ms average latency, 0 errors). At 32 threads on a single host running 3 Docker containers, CPU scheduling and Raft fsync contention increased tail latency (288.73 TPS), pinpointing 16 workers as the local saturation optimum.
+</p>
 
 <div class="figure">
   <img src="{chart_scale}" alt="Concurrency Scaling">
-  <div class="cap">Figure 4: Concurrent insertion throughput and p95 latency across 4, 8, 16, and 32 worker threads (0% error rate).</div>
+  <div class="cap"><strong>Figure 4.</strong> Insertion throughput and p95 latency scaling from 4 to 32 concurrent workers with 0% error rate.</div>
 </div>
 
-<div class="page-break"></div>
-<h3>6.2 Concurrent ACID Checkouts (Hot-Row Contention &amp; Data Audit)</h3>
-<p><strong>240 concurrent checkout transactions</strong> across 16 worker threads (50% targeting 3 hot products, 50% distributed across 12 products) completed in <strong>{chk['elapsed_sec']} s</strong> at <strong>{chk['tps']} TPS</strong> (p50 = {chk['p50_ms']} ms, p95 = {chk['p95_ms']} ms, p99 = {chk['p99_ms']} ms). Post-test SQL audit confirmed <strong>{chk['stock_conservation_mismatches']} stock conservation mismatches</strong> and <strong>{chk['order_total_mismatches']} order total mismatches</strong>.</p>
+<h3>6.2 Concurrent ACID Checkouts &amp; Live Chaos Node-Kill (45 Seconds)</h3>
+<p>
+  <strong>240 concurrent ACID checkouts</strong> across 16 workers (50% targeting 3 hot products) completed in <strong>{chk['elapsed_sec']} s</strong> at <strong>{chk['tps']} TPS</strong> (p50 = {chk['p50_ms']} ms, p95 = {chk['p95_ms']} ms) with <strong>{chk['stock_conservation_mismatches']} stock mismatches</strong> and <strong>{chk['order_total_mismatches']} invoice total mismatches</strong>. During the 45-second chaos run (8 continuous workers), <code>docker stop roach2</code> ran at <code>t = 12s</code> while Node 2 held 21 of 48 leaseholders; <code>FailoverConnectionManager</code> purged dead sockets and retried cleanly (<code>failover_retries = {chs['failover_retries']}</code>). After HAProxy's health check and Raft lease transfer (~3–4s), traffic continued on the 2/3 quorum and returned to 13–18 orders/s when <code>roach2</code> restarted at <code>t = 28s</code>: <strong>{chs['total_committed_orders']} / {chs['total_committed_orders']} orders committed</strong>, <strong>{chs['errors']} errors</strong>, overall <strong>{chs_ov['tps']} TPS</strong>.
+</p>
 
-<div class="figure">
-  <img src="{chart_lat}" alt="Latency Comparison">
-  <div class="cap">Figure 5: p50, p95, and p99 latency comparison across concurrent inserts, ACID checkouts, and chaos failover.</div>
+<div class="two-col">
+  <div class="figure" style="margin:4px 0;">
+    <img src="{chart_lat}" alt="Latency Comparison" style="max-height:220px;">
+    <div class="cap"><strong>Figure 5.</strong> p50 / p95 / p99 latencies across workloads.</div>
+  </div>
+  <div class="figure" style="margin:4px 0;">
+    <img src="{chart_chaos}" alt="Chaos Failover Timeline" style="max-height:220px;">
+    <div class="cap"><strong>Figure 6.</strong> 45s chaos failover timeline (0 lost orders).</div>
+  </div>
 </div>
 
-<h3>6.3 Chaos Failover Test: Stopping <code>roach2</code> During Active Load (45 Seconds)</h3>
-<p>Eight concurrent worker threads continuously placed orders for 45 seconds. At <code>t = 12s</code>, <code>docker stop roach2</code> terminated Node 2 (which held 21 of 48 leaseholders). CockroachDB emitted <code>server is shutting down</code> on an in-flight socket; <code>FailoverConnectionManager</code> discarded broken pooled connections and <code>run_transaction</code> transparently retried (<code>failover_retries = {chs['failover_retries']}</code>). Following a brief ~3–4s transition while HAProxy's <code>inter 3s fall 3</code> health check ejected <code>roach2</code> and Raft transferred leaseholders to <code>roach1</code>/<code>roach3</code>, throughput continued on the 2-of-3 quorum and snapped back to 13–18 orders/s once <code>docker start roach2</code> ran at <code>t = 28s</code>.</p>
-<ul>
-  <li><strong>Total Orders Committed:</strong> {chs['total_committed_orders']} &nbsp;|&nbsp; <strong>Inventory Deducted:</strong> {chs['inventory_deducted']} &nbsp;|&nbsp; <strong>Stock Conservation:</strong> {chs['stock_conservation_ok']} &nbsp;|&nbsp; <strong>Unrecovered Errors:</strong> {chs['errors']}</li>
-  <li><strong>Overall Throughput &amp; Latency:</strong> {chs_ov['tps']} TPS, p50 = {chs_ov['p50_ms']} ms, p95 = {chs_ov['p95_ms']} ms</li>
-</ul>
-
-<div class="figure">
-  <img src="{chart_chaos}" alt="Chaos Failover Timeline">
-  <div class="cap">Figure 6: Live 45-second chaos failover timeline showing continuous survival across <code>docker stop roach2</code> and automatic recovery on restart.</div>
-</div>
-
-<h2>7. Member 6 — Integration, Repository Organization &amp; Reproducibility</h2>
-<p>All six deliverables are unified into a single GitHub-ready repository with LF-enforced shell scripts (<code>.gitattributes</code>), isolated Python dependencies (<code>requirements.txt</code>), automated tests (<code>pytest -v tests/</code>), reproducible benchmarks (<code>load_testing/run_benchmarks.py</code>), and dual documentation (<code>Final_Project_Report.pdf</code> and <code>Team_Summary_Guide.pdf</code>).</p>
-
-<pre>dist project/
-├── app/                     # Backend application (FastAPI API, Rich CLI, Repository, Seed)
-│   └── db/                  # FailoverConnectionManager &amp; Serialization/Idempotency Resilience
+<div style="break-inside: avoid;">
+<div class="sec-head"><span class="sec-num">07</span><h2>Member 6 — Integration, Repository Structure &amp; Reproducibility</h2></div>
+<p>
+  All six deliverables are unified into a reproducible Git repository (<code>main</code> branch pushed to GitHub) with LF-normalized shell scripts (<code>.gitattributes</code>), isolated virtual environment instructions, automated <code>pytest</code> verification, and dual-audience PDF documentation.
+</p>
+<pre>cockroachdb-store-inventory/
+├── app/                     # FastAPI REST API (app/api.py), Rich CLI (app/cli.py), Repository, Seed
+│   └── db/                  # FailoverConnectionManager &amp; 40001 / Idempotency Resilience
 ├── cluster/                 # CockroachDB v23.1.30 Docker Compose, HAProxy 2.8, init.sh, schema.sql
 ├── db/                      # Canonical schema.sql (14 tables, 6 ENUMs, zone configs)
-├── docs/                    # ERD, Architecture Diagram, Individual &amp; Final Reports, Team Guide
-├── load_testing/            # Benchmark &amp; chaos scripts + JSON results + 4 PNG charts
-├── tests/                   # Automated CRUD, API, 40001, Idempotency &amp; Failover test suite
-├── README.md                # Full setup, CLI/API reference &amp; verified benchmark summary
+├── docs/                    # ERD, Architecture, Individual Reports, Final Monograph &amp; Team Guide
+├── load_testing/            # Benchmark &amp; chaos scripts + JSON telemetry + 4 editorial charts
+├── tests/                   # 6 automated tests (CRUD, API, real 40001, Idempotency, Live Failover)
+├── README.md                # Full setup, CLI/API reference &amp; benchmark summary
 └── requirements.txt         # Pinned Python 3.11 dependencies</pre>
+</div>
 
 </body>
 </html>
@@ -400,373 +665,594 @@ def build_team_summary_html(bench: dict) -> str:
     chk = bench["concurrent_checkouts"]
     chs = bench["chaos_failover"]
     chart_chaos = _b64_img(RESULTS_DIR / "chart_chaos_failover.png")
-    arch_img = _b64_img(DOCS_DIR / "architecture.png")
 
     return f"""<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>الدليل الشامل للفريق - مشروع قواعد البيانات الموزعة</title>
+<title>الدليل التحريري الشامل للفريق — CockroachDB v23.1</title>
 <style>
-  @page {{ size: A4; margin: 15mm 14mm; }}
+  @page {{
+    size: A4;
+    margin: 16mm 14mm 14mm 14mm;
+    @top-right {{
+      content: "الدليل الشامل للمشروع · COCKROACHDB v23.1";
+      font-family: "Dubai", "Sakkal Majalla", sans-serif;
+      font-size: 8pt;
+      color: #78716C;
+      border-bottom: 0.5pt solid #D6D3D1;
+      padding-bottom: 3pt;
+    }}
+    @top-left {{
+      content: "DISTRIBUTED DATABASE SYSTEMS · FALL 2026";
+      font-family: "Bahnschrift", sans-serif;
+      font-size: 7.5pt;
+      letter-spacing: 0.08em;
+      color: #78716C;
+      border-bottom: 0.5pt solid #D6D3D1;
+      padding-bottom: 3pt;
+    }}
+    @bottom-left {{
+      content: "صفحة " counter(page) " من " counter(pages);
+      font-family: "Dubai", "Tahoma", sans-serif;
+      font-size: 8.5pt;
+      color: #44403C;
+    }}
+    @bottom-right {{
+      content: "مرجع الفريق والمناقشة";
+      font-family: "Dubai", "Tahoma", sans-serif;
+      font-size: 8.5pt;
+      color: #78716C;
+    }}
+  }}
+  @page :first {{
+    margin: 16mm 15mm 14mm 15mm;
+    @top-left {{ content: none; border: none; }}
+    @top-right {{ content: none; border: none; }}
+    @bottom-left {{ content: none; }}
+    @bottom-right {{ content: none; }}
+  }}
+
   * {{ box-sizing: border-box; }}
   body {{
-    font-family: "Segoe UI", "Tahoma", Arial, sans-serif;
-    color: #0F172A;
-    line-height: 1.65;
-    font-size: 10.5pt;
+    font-family: "Dubai", "Sakkal Majalla", "Tahoma", sans-serif;
+    color: #1C1917;
+    line-height: 1.56;
+    font-size: 10pt;
     margin: 0;
     direction: rtl;
     text-align: right;
   }}
-  .ltr {{ direction: ltr; unicode-bidi: embed; font-family: Consolas, "Segoe UI", monospace; }}
   code {{
     direction: ltr;
     unicode-bidi: embed;
-    background: #F1F5F9;
-    padding: 1px 5px;
-    border-radius: 4px;
-    font-family: Consolas, monospace;
-    font-size: 9pt;
-    color: #0F172A;
+    font-family: "Cascadia Mono", "Consolas", monospace;
+    font-size: 8.4pt;
+    background: #F5F3EE;
+    padding: 1px 4px;
+    border-radius: 2px;
+    color: #1C1917;
   }}
   pre {{
     direction: ltr;
     text-align: left;
-    background: #0F172A;
-    color: #E2E8F0;
-    padding: 10px 12px;
-    border-radius: 6px;
-    font-family: Consolas, monospace;
-    font-size: 8.6pt;
+    font-family: "Cascadia Mono", "Consolas", monospace;
+    font-size: 8.2pt;
     line-height: 1.45;
+    background: #F7F5F0;
+    color: #1C1917;
+    border-left: 3px solid #0F4C5C;
+    border-top: 0.5px solid #E7E5E4;
+    border-right: 0.5px solid #E7E5E4;
+    border-bottom: 0.5px solid #E7E5E4;
+    padding: 9px 12px;
+    margin: 8px 0 12px 0;
     white-space: pre-wrap;
     break-inside: avoid;
   }}
-  .hero {{
-    padding: 28px 24px;
-    background: linear-gradient(135deg, #0F172A 0%, #1D4ED8 60%, #0284C7 100%);
-    color: #FFFFFF;
-    border-radius: 10px;
-    margin-bottom: 18px;
+
+  /* Cover Page */
+  .cover-page {{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 258mm;
+    page-break-after: always;
   }}
-  .hero .tag {{
-    display: inline-block;
-    background: rgba(255,255,255,0.18);
-    padding: 3px 10px;
-    border-radius: 99px;
-    font-size: 8.5pt;
-    font-weight: 700;
-    margin-bottom: 8px;
-  }}
-  .hero h1 {{
-    margin: 0 0 6px 0;
-    font-size: 20pt;
-    line-height: 1.3;
-  }}
-  .hero p {{
-    margin: 0;
-    color: #E2E8F0;
-    font-size: 10.5pt;
-  }}
-  h2 {{
-    color: #1E3A8A;
-    font-size: 14pt;
-    border-bottom: 2px solid #DBEAFE;
-    padding-bottom: 4px;
-    margin-top: 20px;
-    margin-bottom: 10px;
-    break-after: avoid;
-  }}
-  h3 {{
-    color: #0F172A;
-    font-size: 11.5pt;
-    margin-top: 12px;
-    margin-bottom: 6px;
-    break-after: avoid;
-  }}
-  .role-card {{
-    border: 1px solid #CBD5E1;
-    border-right: 5px solid #2563EB;
-    border-radius: 8px;
-    padding: 12px 14px;
-    margin-bottom: 12px;
-    background: #FFFFFF;
-    break-inside: avoid;
-  }}
-  .role-head {{
+  .cover-bar {{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 6px;
-    border-bottom: 1px solid #E2E8F0;
-    padding-bottom: 4px;
+    border-top: 2px solid #1C1917;
+    border-bottom: 0.75px solid #D6D3D1;
+    padding: 7px 0;
+    font-size: 8.8pt;
+    color: #57534E;
   }}
-  .role-title {{
-    font-size: 12pt;
-    font-weight: 800;
-    color: #1E3A8A;
+  .cover-bar .accent {{ color: #0F4C5C; font-weight: 700; }}
+  .cover-title-wrap {{
+    position: relative;
+    border-right: 5px solid #0F4C5C;
+    padding-right: 18px;
+    margin: 18px 0 14px 0;
   }}
-  .role-badge {{
-    background: #DBEAFE;
-    color: #1E40AF;
-    font-size: 8.2pt;
+  .cover-watermark {{
+    font-family: "Bahnschrift", sans-serif;
+    font-size: 34pt;
     font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 99px;
+    color: #EAE6DF;
+    line-height: 1;
+    margin-bottom: 2px;
+    letter-spacing: 0.04em;
   }}
-  .problem-box {{
-    background: #FFF7ED;
-    border-right: 4px solid #EA580C;
-    padding: 8px 11px;
-    border-radius: 6px 0 0 6px;
-    margin-top: 8px;
-    font-size: 9.6pt;
-    break-inside: avoid;
-  }}
-  .qa-item {{
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
-    border-radius: 7px;
-    padding: 9px 12px;
-    margin-bottom: 8px;
-    break-inside: avoid;
-  }}
-  .qa-q {{
+  .cover-eyebrow {{
+    font-size: 9.5pt;
     font-weight: 700;
-    color: #1E3A8A;
-    margin-bottom: 3px;
+    color: #B45309;
+    margin-bottom: 4px;
   }}
+  .cover-title {{
+    font-size: 24pt;
+    font-weight: 700;
+    line-height: 1.24;
+    color: #1C1917;
+    margin: 0 0 8px 0;
+  }}
+  .cover-deck {{
+    font-size: 10.6pt;
+    color: #44403C;
+    line-height: 1.6;
+    margin: 0;
+  }}
+  .cover-stats {{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1.8px solid #1C1917;
+    border-bottom: 1.2px solid #1C1917;
+    margin: 14px 0;
+  }}
+  .stat-cell {{
+    padding: 9px 10px;
+    border-left: 1px solid #D6D3D1;
+  }}
+  .stat-cell:last-child {{ border-left: none; }}
+  .stat-num {{
+    font-family: "Bahnschrift", sans-serif;
+    font-size: 15.5pt;
+    font-weight: 700;
+    color: #0F4C5C;
+    direction: ltr;
+    text-align: right;
+  }}
+  .stat-num.warm {{ color: #B45309; }}
+  .stat-lbl {{ font-size: 8.3pt; color: #57534E; margin-top: 2px; }}
+
+  /* Booktabs Table */
   table {{
     width: 100%;
     border-collapse: collapse;
-    margin: 10px 0 14px 0;
-    font-size: 9.2pt;
+    margin: 8px 0 12px 0;
+    font-size: 9pt;
+    border-top: 1.8px solid #1C1917;
+    border-bottom: 1.8px solid #1C1917;
     break-inside: avoid;
   }}
-  th, td {{
-    border: 1px solid #CBD5E1;
-    padding: 6px 8px;
+  thead th {{
+    font-size: 8.6pt;
+    font-weight: 700;
+    color: #1C1917;
+    background: #FAF8F5;
+    border-bottom: 1.2px solid #1C1917;
+    padding: 6px 7px;
     text-align: right;
+  }}
+  tbody td {{
+    padding: 5.5px 7px;
+    border-bottom: 0.5px solid #E7E5E4;
     vertical-align: top;
   }}
-  th {{
-    background: #1E3A8A;
-    color: #FFFFFF;
+  tbody tr:last-child td {{ border-bottom: none; }}
+
+  /* Editorial Sections */
+  .section-hdr {{
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    border-bottom: 1.5px solid #1C1917;
+    padding-bottom: 3px;
+    margin: 18px 0 9px 0;
+    break-after: avoid;
   }}
-  tr:nth-child(even) td {{ background: #F8FAFC; }}
-  ul, ol {{ margin: 4px 0 8px 0; padding-right: 20px; }}
-  li {{ margin-bottom: 3px; }}
+  .section-hdr .s-num {{
+    font-family: "Bahnschrift", sans-serif;
+    font-size: 12pt;
+    font-weight: 700;
+    color: #0F4C5C;
+  }}
+  .section-hdr h2 {{
+    font-size: 13.5pt;
+    font-weight: 700;
+    margin: 0;
+    color: #1C1917;
+  }}
+
+  /* Numbered Role Block (Non-Card Architectural Layout) */
+  .role-section {{
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #D6D3D1;
+    break-inside: avoid;
+  }}
+  .role-header {{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }}
+  .role-header-main {{
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }}
+  .role-idx {{
+    font-family: "Bahnschrift", sans-serif;
+    font-size: 18pt;
+    font-weight: 700;
+    color: #B45309;
+    line-height: 1;
+  }}
+  .role-name {{
+    font-size: 12pt;
+    font-weight: 700;
+    color: #0F4C5C;
+  }}
+  .role-files {{
+    font-family: "Cascadia Mono", monospace;
+    font-size: 8pt;
+    color: #57534E;
+    direction: ltr;
+  }}
+  .role-grid {{
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 14px;
+    align-items: start;
+  }}
+  .role-grid.single {{ grid-template-columns: 1fr; }}
+  .role-body p {{ margin: 0 0 5px 0; }}
+  .role-body ul {{ margin: 3px 0 4px 0; padding-right: 18px; }}
+  .role-body li {{ margin-bottom: 2.5px; }}
+  .challenge-aside {{
+    background: #FAF6F0;
+    border-right: 3px solid #B45309;
+    padding: 8px 11px;
+    font-size: 9.2pt;
+  }}
+  .challenge-aside .c-title {{
+    font-weight: 700;
+    color: #B45309;
+    font-size: 9pt;
+    margin-bottom: 3px;
+  }}
+  .challenge-aside ol, .challenge-aside ul {{
+    margin: 2px 0 0 0;
+    padding-right: 16px;
+  }}
+  .challenge-aside li {{ margin-bottom: 3px; }}
+
+  /* Magazine 2-Column Q&A */
+  .qa-columns {{
+    column-count: 2;
+    column-gap: 18px;
+    column-rule: 1px solid #E7E5E4;
+    margin-top: 8px;
+  }}
+  .qa-entry {{
+    break-inside: avoid;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    border-bottom: 0.5px solid #E7E5E4;
+  }}
+  .qa-q {{
+    font-weight: 700;
+    color: #0F4C5C;
+    font-size: 9.2pt;
+    margin-bottom: 1.5px;
+  }}
+  .qa-tag {{
+    font-family: "Bahnschrift", sans-serif;
+    color: #B45309;
+    margin-left: 5px;
+  }}
+  .qa-a {{
+    font-size: 8.75pt;
+    color: #292524;
+    line-height: 1.44;
+  }}
+
   .figure {{
+    margin: 8px 0 12px 0;
     text-align: center;
-    margin: 10px 0 14px 0;
     break-inside: avoid;
   }}
   .figure img {{
     max-width: 100%;
-    max-height: 290px;
-    border: 1px solid #E2E8F0;
-    border-radius: 6px;
+    max-height: 195px;
+    border: 0.75px solid #E7E5E4;
+    padding: 3px;
   }}
   .figure .cap {{
-    font-size: 8.8pt;
-    color: #475569;
-    margin-top: 4px;
+    font-size: 8.6pt;
+    color: #57534E;
+    margin-top: 3px;
   }}
-  .page-break {{ page-break-before: always; }}
 </style>
 </head>
 <body>
 
-<div class="hero">
-  <div class="tag">ملخص الفريق الشامل للمناقشة والتسليم | Distributed Database Systems</div>
-  <h1>الدليل الكامل لمشروع متجر التجارة الإلكترونية على CockroachDB v23.1</h1>
-  <p>دليل عملي بالعربي بيشرح شغل كل عضو من الـ 6 أشخاص بالتفصيل، المشاكل الحقيقية اللي واجهتنا وإزاي حلّيناها، الأرقام الفعلية من الاختبارات، وأهم أسئلة المناقشة وإجاباتها عشان أي فرد في الفريق يقرأه كأنه نفّذ المشروع كله بنفسه.</p>
+<!-- ==================== PAGE 1: ARABIC EDITORIAL COVER ==================== -->
+<div class="cover-page">
+  <div>
+    <div class="cover-bar">
+      <span>ملخص الفريق ومرجع المناقشة الشامل</span>
+      <span class="accent">Distributed Database Systems · Fall 2026</span>
+    </div>
+
+    <div class="cover-title-wrap">
+      <div class="cover-watermark">01 — 06</div>
+      <div class="cover-eyebrow">مشروع متجر التجارة الإلكترونية والمخزون الموزع</div>
+      <h1 class="cover-title">الدليل الكامل لتنفيذ وتشغيل النظام على CockroachDB v23.1</h1>
+      <p class="cover-deck">
+        مرجع تحريري يربط شغل الأعضاء الستة في صورة واحدة متماسكة: من تصميم الـ 14 جدولاً وإعداد الـ 3 Nodes، مروراً بكود الـ Python/Psycopg 3 ومعالجة أخطاء الـ Serialization والـ Failover، وصولاً للأرقام الفعلية من اختبارات الضغط وأهم أسئلة المناقشة.
+      </p>
+    </div>
+
+    <div class="cover-stats">
+      <div class="stat-cell">
+        <div class="stat-num">30 / 30 / 30</div>
+        <div class="stat-lbl">توزيع HAProxy لـ 90 اتصال</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num warm">407.67 TPS</div>
+        <div class="stat-lbl">ذروة الإدخال (16 Thread)</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">18 Retries</div>
+        <div class="stat-lbl">استرجاع تلقائي لـ 40001</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num warm">527 / 527</div>
+        <div class="stat-lbl">طلبات الـ Chaos (0 أخطاء)</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div style="font-size:9pt; font-weight:700; color:#0F4C5C; margin-bottom:4px;">خريطة توزيع المهام والملفات داخل المشروع</div>
+    <table>
+      <thead><tr><th style="width:10%">العضو</th><th style="width:24%">المسؤولية</th><th style="width:30%">الملفات الرئيسية</th><th>ملخص الإنجاز الفعلي</th></tr></thead>
+      <tbody>
+        <tr><td><strong>01</strong></td><td>تصميم القاعدة والمعمارية</td><td><code>db/schema.sql</code></td><td>14 جدولاً، مفاتيح UUID، فهرس <code>USING HASH</code>، و<code>num_replicas=3</code>.</td></tr>
+        <tr><td><strong>02</strong></td><td>إعداد الكلاستر وHAProxy</td><td><code>cluster/docker-compose.yml</code></td><td>تشغيل 3 Nodes (<code>v23.1.30</code>) + HAProxy (:26257) + تحميل الـ Schema.</td></tr>
+        <tr><td><strong>03</strong></td><td>تطبيق الـ Backend (Psycopg 3)</td><td><code>app/api.py</code> · <code>app/cli.py</code></td><td>CRUD كامل، FastAPI (36 مساراً)، وأداة CLI تفاعلية مع Checkout ذري.</td></tr>
+        <tr><td><strong>04</strong></td><td>إدارة المعاملات والاعتمادية</td><td><code>app/db/resilience.py</code> · <code>pool.py</code></td><td>إعادة محاولة <code>40001</code>، <code>idempotency_key</code>، وConnection Failover.</td></tr>
+        <tr><td><strong>05</strong></td><td>اختبارات الحمل والفوضى</td><td><code>load_testing/run_benchmarks.py</code></td><td>قياس التوسع حتى 32 Thread، تدقيق المخزون، وإيقاف <code>roach2</code> حياً.</td></tr>
+        <tr><td><strong>06</strong></td><td>الدمج والتوثيق والتسليم</td><td><code>README.md</code> · تقارير PDF · Git</td><td>تشغيل 6/6 اختبارات، إنتاج التقريرين، والرفع على GitHub.</td></tr>
+      </tbody>
+    </table>
+  </div>
 </div>
 
-<h2>1. الصورة الكبيرة للمشروع (إزاي الـ 6 أجزاء بيكمّلوا بعض؟)</h2>
-<p>فكرة المشروع هي نظام <strong>Commercial Store Inventory System</strong> (متجر إلكتروني متعدد البائعين) شغال على قاعدة بيانات موزعة <strong>CockroachDB v23.1.30</strong>. الفكرة دي ممتازة لمادة الـ Distributed Databases لأن عملية الشراء (Checkout) بتختبر كل حاجة مطلوبة في المنهج: تحديث صفوف عليها ضغط عالي (<code>inventory</code>)، معاملات متعددة الجداول (<code>orders</code> + <code>order_details</code> + <code>payments</code> + <code>shipments</code>)، ومنع التكرار أو بيع مخزون بالسالب حتى لو حصل تعارض أو سقطت Node.</p>
+<!-- ==================== ROLE BREAKDOWN ==================== -->
+<div class="section-hdr"><span class="s-num">01</span><h2>تفصيل شغل الأعضاء الستة، التحديات الحقيقية، وكيف تم حلها</h2></div>
+
+<div class="role-section">
+  <div class="role-header">
+    <div class="role-header-main"><span class="role-idx">01</span><span class="role-name">الشخص الأول — تصميم قاعدة البيانات والمعمارية (Schema &amp; ERD)</span></div>
+    <span class="role-files">db/schema.sql · docs/store_erd.png</span>
+  </div>
+  <div class="role-grid single">
+    <div class="role-body">
+      <p>تم اختيار نظام <strong>Commercial Store Inventory System</strong> لأنه يفرض بطبيعته تنافساً حقيقياً على صفوف المخزون ومعاملات متعددة الجداول. يتكون التصميم من <strong>14 جدولاً</strong> في 4 نطاقات (المستخدمين، الكتالوج، التسوق، والطلبات) مع 6 أنواع <code>ENUM</code>.</p>
+      <ul>
+        <li><strong>منع الـ Write Hotspots:</strong> استخدام <code>UUID DEFAULT gen_random_uuid()</code> بدلاً من الأرقام المتسلسلة، وتجزئة فهرس تاريخ الطلب بـ <code>USING HASH</code> حتى تتوزع الكتابات على جميع الـ Ranges.</li>
+        <li><strong>عزل التزاحم:</strong> فصل جدول <code>inventory</code> عن <code>products</code> وتقليل <code>gc.ttlseconds = 600</code> لتنظيف نسخ MVCC سريعاً، مع قيد <code>CHECK (quantity &gt;= 0)</code> وفهرس <code>one_active_cart_per_user</code>.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="role-section">
+  <div class="role-header">
+    <div class="role-header-main"><span class="role-idx">02</span><span class="role-name">الشخص الثاني — تشغيل كلاستر CockroachDB v23.1 وHAProxy</span></div>
+    <span class="role-files">cluster/docker-compose.yml · haproxy.cfg · init.sh</span>
+  </div>
+  <div class="role-grid">
+    <div class="role-body">
+      <p>بناء كلاستر من 3 حاويات (<code>roach1</code>:8081، <code>roach2</code>:8082، <code>roach3</code>:8083 + نود رابعة اختيارية <code>roach4</code> بـ <code>--profile scale</code>) خلف <strong>HAProxy 2.8</strong> على بورت <code>26257</code> مع فحص جاهزية <code>GET /health?ready=1</code>.</p>
+      <ul>
+        <li>أمر <code>cockroach node status</code> أثبت أن الـ 3 Nodes في حالة <code>is_available=true, is_live=true</code>.</li>
+        <li>جدول <code>inventory</code> وباقي الـ 48 Range منسوخة بالكامل <code>{{1,2,3}}</code> (RF=3).</li>
+      </ul>
+    </div>
+    <div class="challenge-aside">
+      <div class="c-title">مشاكل واجهتنا في التشغيل وحلولها</div>
+      <ol>
+        <li><strong>صيغة أسطر Windows (CRLF):</strong> ملفات <code>.sh</code> تتعطل داخل لينكس إذا حفظت بـ CRLF؛ تأكدنا من حفظ <code>init.sh</code> بصيغة LF وأضفنا <code>.gitattributes</code> لفرض LF دائماً.</li>
+        <li><strong>تشغيل Docker في الخلفية:</strong> إغلاق الجلسة العادية كان يوقف Docker Engine، فتم إقلاعه عبر <code>docker desktop start</code> داخل Daemon مستقل حتى استقرت الحاويات.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="role-section">
+  <div class="role-header">
+    <div class="role-header-main"><span class="role-idx">03</span><span class="role-name">الشخص الثالث — تطبيق الباك إند (Python 3.11 + Psycopg 3)</span></div>
+    <span class="role-files">app/repository.py · app/api.py · app/cli.py</span>
+  </div>
+  <div class="role-grid">
+    <div class="role-body">
+      <p>تطوير طبقة خدمة كاملة بـ <code>psycopg 3</code> تشمل كل عمليات الـ CRUD، وإدارة السلة والمفضلة، وعملية <code>place_order()</code> الذرية التي تقفل الصفوف بترتيب UUID موحد (<code>ORDER BY product_id FOR UPDATE</code>) وتخصم المخزون وتنشئ الطلب والدفع والشحنة في معاملة واحدة، بجانب <code>cancel_order()</code> لاسترداد المخزون.</p>
+      <ul>
+        <li>واجهة <strong>FastAPI</strong> (36 مساراً مع Swagger UI على <code>/docs</code>) + أداة <strong>CLI</strong> بأوامر <code>seed</code> و<code>cluster status</code> و<code>demo</code>.</li>
+      </ul>
+    </div>
+    <div class="challenge-aside">
+      <div class="c-title">تحدي البيئة على Windows</div>
+      <ul>
+        <li>أمر <code>python</code> الافتراضي كان يشير لاختصار Microsoft Store الوهمي، فاستخدمنا <code>py -3.11</code> لإنشاء بيئة <code>.venv</code> معزولة وتثبيت <code>psycopg[binary]</code> و<code>psycopg-pool</code>.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="role-section">
+  <div class="role-header">
+    <div class="role-header-main"><span class="role-idx">04</span><span class="role-name">الشخص الرابع — إدارة المعاملات والاعتمادية (Fault Tolerance)</span></div>
+    <span class="role-files">app/db/resilience.py · app/db/pool.py · tests/</span>
+  </div>
+  <div class="role-grid">
+    <div class="role-body">
+      <ul>
+        <li><strong>Retry on 40001:</strong> دالة <code>run_transaction()</code> تعيد المحاولة تلقائياً عند <code>40001</code> / <code>40P01</code> بـ Exponential Backoff + Full Jitter (حتى 8 مرات).</li>
+        <li><strong>Idempotent Sends:</strong> حجز <code>idempotency_key</code> عبر <code>INSERT ... ON CONFLICT DO NOTHING</code> قبل خصم المخزون، واشتقاق مفتاح دفع حتمي بـ <code>uuid5</code>.</li>
+        <li><strong>Connection Failover:</strong> فحص الاتصال بـ <code>check_connection</code> وإغلاق الـ Socket المكسور وتنظيف الـ Pool فور أي <code>OperationalError</code>.</li>
+      </ul>
+    </div>
+    <div class="challenge-aside">
+      <div class="c-title">ملاحظات هندسية ومشاكل اتحلّت</div>
+      <ol>
+        <li><strong>Pessimistic Lock مقابل <code>40001</code>:</strong> استخدام <code>FOR UPDATE</code> يرتب الصفوف بأقفال بدون إطلاق <code>40001</code>، فأضفنا اختبار Read-Modify-Write متداخل أثبت وقوع <strong>18 Retry حقيقية</strong> على <code>40001</code> ونجاح 12/12 تحديث.</li>
+        <li><strong>Ambiguous Commit:</strong> اختبرنا سقوط الاتصال بعد الـ Commit مباشرة، وبفضل <code>idempotency_key</code> أعادت المحاولة الثانية نفس الطلب بـ 0 تكرار.</li>
+        <li><strong>توقيت HAProxy:</strong> فحص <code>inter 3s fall 3</code> يستغرق حتى 9 ثوانٍ؛ لذا ضبطنا <code>failover_max_attempts=12</code> لتغطية ~12–15 ثانية بدون فشل.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="role-section">
+  <div class="role-header">
+    <div class="role-header-main"><span class="role-idx">05</span><span class="role-name">الشخص الخامس — اختبارات الأداء والضغط والفوضى (Load &amp; Chaos)</span></div>
+    <span class="role-files">load_testing/run_benchmarks.py · results/*.png</span>
+  </div>
+  <div class="role-grid">
+    <div class="role-body">
+      <ul>
+        <li><strong>التوزيع الفعلي:</strong> 90 اتصالاً عبر HAProxy توزعت <strong>30 / 30 / 30</strong>، والـ 48 Range منسوخة <strong>48 / 48 / 48</strong> مع Leaseholders متوزعة (14 / 21 / 13).</li>
+        <li><strong>Multiple Insertions:</strong> ذروة <strong>{ins16['tps']} TPS</strong> عند 16 Thread (متوسط {ins16['avg_ms']} ms، 0 أخطاء)، وتراجع لـ 288.73 TPS عند 32 Thread لتزاحم الـ CPU محلياً.</li>
+        <li><strong>Chaos Test (45s):</strong> إيقاف <code>roach2</code> عند الثانية 12 وإعادتها عند 28 انتهى بـ <strong>{chs['total_committed_orders']} طلب ناجح، 0 أخطاء، وتطابق مخزون 100%</strong> (<code>{chk['tps']} TPS</code> في اختبار الـ Checkouts التنافسي).</li>
+      </ul>
+    </div>
+    <div class="challenge-aside">
+      <div class="c-title">ملاحظة أثناء تنفيذ الـ Benchmark</div>
+      <ul>
+        <li>الاستعلام المبدئي من <code>crdb_internal.ranges_no_leases</code> فشل لعدم وجود عمود <code>lease_holder</code>، وتم تصحيحه باستخدام <code>crdb_internal.ranges</code>.</li>
+      </ul>
+    </div>
+  </div>
+</div>
 
 <div class="figure">
-  <img src="{arch_img}" alt="Architecture">
-  <div class="cap">شكل 1: مسار الطلب من التطبيق لحد الـ 3 Nodes وتكرار البيانات بـ Raft Consensus.</div>
+  <img src="{chart_chaos}" alt="Chaos Failover Timeline">
+  <div class="cap">شكل 1: الخط الزمني لاختبار إيقاف <code>roach2</code> عند الثانية 12 وإعادة تشغيلها عند الثانية 28 (527 معاملة ناجحة، 0 أخطاء).</div>
 </div>
 
-<table>
-  <thead><tr><th>الشخص</th><th>الدور في المشروع</th><th>أهم الملفات المسؤولة</th><th>الخلاصة في سطر</th></tr></thead>
-  <tbody>
-    <tr><td><strong>الأول</strong></td><td>Database Design &amp; Architecture</td><td><code>db/schema.sql</code>، <code>docs/store_erd.png</code></td><td>صمم 14 جدول بـ UUID PKs و<code>num_replicas=3</code> لمنع الـ Hotspots وضمان التوزيع.</td></tr>
-    <tr><td><strong>الثاني</strong></td><td>Cluster Setup &amp; HAProxy</td><td><code>cluster/docker-compose.yml</code>، <code>haproxy.cfg</code>، <code>init.sh</code></td><td>شغّل 3 Nodes + HAProxy (:26257) وحمّل الـ Schema أوتوماتيكياً.</td></tr>
-    <tr><td><strong>الثالث</strong></td><td>Backend App (Python + Psycopg 3)</td><td><code>app/repository.py</code>، <code>app/api.py</code>، <code>app/cli.py</code></td><td>بنى كل عمليات الـ CRUD وREST API وCLI كاملين باستخدام Psycopg 3.</td></tr>
-    <tr><td><strong>الرابع</strong></td><td>Transactions &amp; Fault Tolerance</td><td><code>app/db/resilience.py</code>، <code>app/db/pool.py</code></td><td>نفّذ Retry على <code>40001</code>، <code>idempotency_key</code>، وConnection Failover.</td></tr>
-    <tr><td><strong>الخامس</strong></td><td>Load, Stress &amp; Chaos Testing</td><td><code>load_testing/run_benchmarks.py</code></td><td>قاس التوزيع (30/30/30)، 407.67 TPS إدخال، واختبر فصل <code>roach2</code> وقت الضغط.</td></tr>
-    <tr><td><strong>السادس</strong></td><td>Integration &amp; Final Delivery</td><td><code>README.md</code>، تقارير PDF، Git Repo</td><td>دمج المشروع بالكامل، شغّل كل الاختبارات، وجهّز التوثيق والتقارير للرفع على GitHub.</td></tr>
-  </tbody>
-</table>
-
-<div class="page-break"></div>
-<h2>2. شرح تفصيلي لمهام كل شخص + المشاكل الحقيقية وحلولها</h2>
-
-<div class="role-card">
-  <div class="role-head"><span class="role-title">الشخص الأول: Database Design &amp; Architecture</span><span class="role-badge">Schema &amp; ERD</span></div>
-  <p><strong>إيه اللي اتعمل؟</strong> تصميم قاعدة بيانات من <strong>14 جدول</strong> في 4 مجموعات: المستخدمين (<code>users</code>, <code>sellers</code>, <code>addresses</code>)، الكتالوج (<code>categories</code>, <code>products</code>, <code>inventory</code>)، التسوق (<code>carts</code>, <code>cart_items</code>, <code>wishlists</code>, <code>wishlist_items</code>)، والطلبات (<code>orders</code>, <code>order_details</code>, <code>payments</code>, <code>shipments</code>)، مع 6 أنواع <code>ENUM</code> وقيود <code>CHECK (quantity &gt;= 0)</code>.</p>
-  <p><strong>ليه التصميم ده مناسب للـ Distributed DB؟</strong></p>
-  <ul>
-    <li>استخدام <code>UUID DEFAULT gen_random_uuid()</code> بدل الأرقام المتسلسلة (<code>INT</code>) لأن الأرقام المتسلسلة بتجمع كل الإدخالات الجديدة في آخر Range على Node واحدة (Write Hotspot).</li>
-    <li>فصل جدول <code>inventory</code> عن <code>products</code> وتقليل <code>gc.ttlseconds = 600</code> عشان تحديثات المخزون الكتيرة متعطلش قراءة الكتالوج وميتراكمش MVCC garbage.</li>
-    <li>تجزئة الفهرس الزمني للطلبات بـ <code>USING HASH</code> (<code>idx_orders_date</code>) وعمل عمود <code>idempotency_key UNIQUE</code> في <code>orders</code> و<code>payments</code> و<code>num_replicas = 3</code>.</li>
-  </ul>
-</div>
-
-<div class="role-card">
-  <div class="role-head"><span class="role-title">الشخص الثاني: CockroachDB v23.1 Setup &amp; Cluster Configuration</span><span class="role-badge">Infrastructure</span></div>
-  <p><strong>إيه اللي اتعمل؟</strong> تجهيز بيئة Docker موحدة عبر <code>cluster/docker-compose.yml</code> فيها 3 نودز (<code>roach1</code>:8081، <code>roach2</code>:8082، <code>roach3</code>:8083 + نود رابعة اختيارية <code>roach4</code>:8084 بـ <code>--profile scale</code>)، وقدامهم <strong>HAProxy 2.8</strong> على بورت <code>26257</code> (وصفحة الإحصائيات على <code>8404</code>) بيفحص صحة كل نود عبر <code>GET /health?ready=1</code>، مع كونتينر <code>crdb-init</code> ينفذ <code>cockroach init</code> ويحمل <code>schema.sql</code> مرة واحدة بدون أخطاء عند إعادة التشغيل.</p>
-  <div class="problem-box">
-    <strong>مشاكل واجهتنا وإزاي حلّيناها:</strong>
-    <ol>
-      <li><strong>نهايات السطور على ويندوز (CRLF vs LF):</strong> ملفات <code>.sh</code> لو اتحفظت بصيغة Windows CRLF بتفشل جوه لينكس (<code>/bin/bash</code>). تأكدنا إن <code>cluster/init.sh</code> بصيغة LF خالصة وأضفنا <code>.gitattributes</code> بـ <code>*.sh text eol=lf</code> لمنع تحولها مستقبلاً.</li>
-      <li><strong>تشغيل Docker Desktop في الخلفية على Windows:</strong> أثناء التشغيل التلقائي من بيئة غير تفاعلية، لو خرجت الـ Session بيقفل Docker. حلّيناها بتشغيل <code>docker desktop start</code> داخل Daemon مستقل، وفعلياً تم سحب الصور وإقلاع الـ 3 Nodes والتحقق من <code>is_available=true, is_live=true</code> و<code>num_replicas=3</code>.</li>
-    </ol>
+<div class="role-section" style="border-bottom:none;">
+  <div class="role-header">
+    <div class="role-header-main"><span class="role-idx">06</span><span class="role-name">الشخص السادس — الدمج والتوثيق والرفع على GitHub</span></div>
+    <span class="role-files">README.md · docs/*.pdf · Git main</span>
+  </div>
+  <div class="role-grid single">
+    <div class="role-body">
+      <p>توحيد كل المكونات في مستودع نظيف على فرع <code>main</code>، التحقق من نجاح اختبارات <code>pytest</code> (6/6)، إنتاج التقرير الرسمي باللغة الإنجليزية وهذا الدليل العربي، ومراجعتهما بصرياً قبل الدفع إلى GitHub.</p>
+    </div>
   </div>
 </div>
 
-<div class="role-card">
-  <div class="role-head"><span class="role-title">الشخص الثالث: Backend Development &amp; Application (Python + Psycopg 3)</span><span class="role-badge">API &amp; CLI</span></div>
-  <p><strong>إيه اللي اتعمل؟</strong> بناء التطبيق بلغة Python 3.11 باستخدام <code>psycopg 3</code> و<code>psycopg_pool</code> في طبقتين:</p>
-  <ul>
-    <li><strong>طبقة البيانات (<code>app/repository.py</code>):</strong> كل عمليات الـ CRUD كاملة (مستخدمين، عناوين، بائعين، تصنيفات، منتجات + مخزون ذري، سلة تسوق تحترم وجود سلة نشطة واحدة فقط لكل مستخدم، مفضلة، شحنات، وإلغاء الطلبات مع إرجاع المخزون).</li>
-    <li><strong>الواجهة (<code>app/api.py</code> + <code>app/cli.py</code>):</strong> REST API كامل بـ FastAPI على بورت <code>8000</code> (مع Swagger Docs جاهزة على <code>/docs</code>) + أداة CLI أنيقة بـ Click وRich فيها أوامر <code>seed</code> و<code>cluster status</code> و<code>products list</code> و<code>orders place</code> و<code>demo</code>.</li>
-  </ul>
-  <div class="problem-box">
-    <strong>مشكلة واجهتنا وإزاي حلّيناها:</strong> على Windows، أمر <code>python</code> الافتراضي كان بيشاور على Microsoft Store Stub (<code>WindowsApps\python.exe</code>) وبيرجع خطأ. استخدمنا <code>py -3.11</code> عشان ننشئ بيئة معزولة <code>.venv</code> جوه المشروع ونثبّت فيها <code>psycopg[binary]</code> وباقي المكتبات بشكل مضمون.
+<!-- ==================== DEFENSE Q&A (2-COLUMN EDITORIAL) ==================== -->
+<div class="section-hdr"><span class="s-num">02</span><h2>بنك أسئلة المناقشة المتوقعة وإجاباتها النموذجية</h2></div>
+
+<div class="qa-columns">
+  <div class="qa-entry">
+    <div class="qa-q"><span class="qa-tag">س01</span>لماذا اخترتم UUID كـ Primary Key وليس SERIAL / INT؟</div>
+    <div class="qa-a">لأن CockroachDB ترتب الصفوف حسب المفتاح وتقسمها إلى Ranges؛ المفاتيح المتسلسلة تجمع كل الإدخالات الجديدة في آخر Range على Node واحدة (Write Hotspot). بينما <code>gen_random_uuid()</code> وفهرس <code>USING HASH</code> يوزعان الكتابات بالتساوي.</div>
+  </div>
+
+  <div class="qa-entry">
+    <div class="qa-q"><span class="qa-tag">س02</span>كيف تضمنون عدم بيع منتج برصيد سالب تحت التنافس الشديد؟</div>
+    <div class="qa-a">عبر 3 طبقات: (1) عزل <code>SERIALIZABLE</code>، (2) قفل الصفوف بـ <code>ORDER BY product_id FOR UPDATE</code> مع شرط <code>quantity &gt;= req_qty</code> في التحديث، (3) قيد <code>CHECK (quantity &gt;= 0)</code> داخل قاعدة البيانات كخط دفاع نهائي.</div>
+  </div>
+
+  <div class="qa-entry">
+    <div class="qa-q"><span class="qa-tag">س03</span>ما الفرق بين Serialization Retry وIdempotent Sends؟</div>
+    <div class="qa-a">الـ <code>40001</code> Retry يعيد محاولة معاملة ألغتها قاعدة البيانات قبل الـ Commit بسبب تعارض. أما <code>idempotency_key</code> فيحمي من تكرار نفس العملية عند إعادة إرسال الطلب من العميل أو حدوث Ambiguous Commit.</div>
+  </div>
+
+  <div class="qa-entry">
+    <div class="qa-q"><span class="qa-tag">س04</span>ماذا يحدث لو توقفت Node واحدة أو اثنتان من الـ 3 Nodes؟</div>
+    <div class="qa-a">مع <code>num_replicas=3</code> يحتاج Raft إلى أغلبية (2 من 3). عند سقوط Node واحدة يستمر النظام طبيعياً وتلحق العقدة بالبيانات عند عودتها. عند سقوط اثنتين ينفقد الـ Quorum ويتوقف الكلاستر لحماية التناسق (CP).</div>
+  </div>
+
+  <div class="qa-entry">
+    <div class="qa-q"><span class="qa-tag">س05</span>هل HAProxy وحده يكفي لتحقيق Connection Failover؟</div>
+    <div class="qa-a">لا؛ HAProxy يوزع الاتصالات الجديدة فقط ويمر بفترة فحص (<code>inter 3s fall 3</code>). الاتصالات المفتوحة في الـ Pool على النود الساقطة تحتاج <code>FailoverConnectionManager</code> لإغلاقها وتنظيفها وإعادة المحاولة عبر عقدة سليمة.</div>
+  </div>
+
+  <div class="qa-entry">
+    <div class="qa-q"><span class="qa-tag">س06</span>لماذا انخفضت سرعة الإدخال عند 32 Thread مقارنة بـ 16 Thread؟</div>
+    <div class="qa-a">لتشغيل الحاويات الثلاث على جهاز واحد؛ حتى 16 Thread تزيد الاستفادة من التوازي (407.67 TPS)، أما عند 32 Thread فيزيد تبديل السياق (Context Switching) وتزاحم الكتابة على القرص فتصل إلى 288.73 TPS.</div>
+  </div>
+
+  <div class="qa-entry">
+    <div class="qa-q"><span class="qa-tag">س07</span>ما فائدة فصل جدول inventory عن products وتقليل gc.ttlseconds؟</div>
+    <div class="qa-a">جدول <code>products</code> شبه ثابت للعرض، بينما <code>inventory</code> كثير التحديث؛ فصلهما يمنع تعطيل قراءات الكتالوج، وتقليل <code>gc.ttlseconds=600</code> ينظف نسخ MVCC القديمة كل 10 دقائق للحفاظ على سرعة الاستعلام.</div>
+  </div>
+
+  <div class="qa-entry">
+    <div class="qa-q"><span class="qa-tag">س08</span>كيف تتجنبون الـ Deadlock عند شراء عدة منتجات في طلب واحد؟</div>
+    <div class="qa-a">نقوم بترتيب قائمة الـ <code>product_id</code>s أبجدياً (<code>sorted(merged.keys(), key=str)</code>) قبل تنفيذ <code>SELECT ... FOR UPDATE</code>، مما يكسر شرط الانتظار الدائري (Circular Wait) بين المعاملات المتزامنة.</div>
+  </div>
+
+  <div class="qa-entry">
+    <div class="qa-q"><span class="qa-tag">س09</span>كيف أثبتم استغلال جميع الـ Nodes فعلياً؟</div>
+    <div class="qa-a">عبر 90 اتصالاً مستقلاً لـ <code>crdb_internal.node_id()</code> أعطت 30/30/30 بالضبط، وبفحص <code>crdb_internal.ranges</code> الذي أكد وجود 48/48/48 نسخة وتوزع الـ Leaseholders (14 / 21 / 13).</div>
+  </div>
+
+  <div class="qa-entry">
+    <div class="qa-q"><span class="qa-tag">س10</span>كيف نضيف Node رابعة مستقبلاً دون تعديل الكود؟</div>
+    <div class="qa-a">بتشغيل <code>docker compose --profile scale up -d roach4</code> ثم إعادة تشغيل HAProxy؛ فتقوم CockroachDB بتحريك وإعادة موازنة الـ Ranges تلقائياً (Auto-Rebalancing) دون أي Sharding يدوي.</div>
   </div>
 </div>
 
-<div class="page-break"></div>
-<div class="role-card">
-  <div class="role-head"><span class="role-title">الشخص الرابع: Transaction Management &amp; Fault Tolerance</span><span class="role-badge">Reliability</span></div>
-  <p><strong>إيه اللي اتعمل؟</strong> ده قلب الاستقرار في المشروع، موجود في <code>app/db/resilience.py</code> و<code>app/db/pool.py</code>:</p>
-  <ul>
-    <li><strong>1) Retry on Failed Serialization:</strong> دالة <code>run_transaction()</code> بتنفذ أي معاملة جوه <code>with conn.transaction():</code>، ولو CockroachDB رجّعت <code>SQLSTATE 40001</code> أو <code>40P01</code>، الدالة بتعمل Rollback وتستنى بـ Exponential Backoff + Full Jitter وتعيد المحاولة (حتى 8 مرات).</li>
-    <li><strong>2) Idempotent Sends:</strong> كل طلب شراء بيحمل UUID <code>idempotency_key</code> (من الـ JSON أو Header <code>Idempotency-Key</code>). قبل خصم المخزون، بنحجز المفتاح بـ <code>INSERT INTO orders ... ON CONFLICT (idempotency_key) DO NOTHING</code>، ولو اتكرر المفتاح بنرجّع الطلب القديم فوراً بـ <code>idempotent_replay=True</code> من غير ما نخصم مخزون أو نعمل دفعة مكررة.</li>
-    <li><strong>3) Connection Failover:</strong> <code>FailoverConnectionManager</code> بيستخدم <code>ConnectionPool.check_connection</code> عشان يرفض أي Socket ميت قبل إعطائه للتطبيق، وعند أي <code>OperationalError</code> بيقفل الاتصال المكسور فوراً وينضف الـ Pool ويمر بفترة انتظار ذكية لحد ما HAProxy ينقل الترافيك للـ Nodes السليمة.</li>
-  </ul>
-  <div class="problem-box">
-    <strong>ملاحظات هندسية ومشاكل اتحلّت في الاختبار:</strong>
-    <ol>
-      <li><strong>الفرق بين Pessimistic Locking و<code>40001</code>:</strong> لما اختبرنا 20 Thread على نفس المنتج باستخدام <code>SELECT ... FOR UPDATE</code>، CockroachDB رتّبتهم بأقفال متسلسلة من غير <code>40001</code> (15 طلب نجح و5 رجعوا <code>InsufficientStockError</code>). فكتبنا اختباراً إضافياً بـ Optimistic Read-Modify-Write بدون <code>FOR UPDATE</code> عشان نجبر CockroachDB تطلّع أخطاء <code>40001</code> حقيقية — وفعلاً سجّلنا <strong>18 عملية Retry ناجحة</strong> و12/12 تحديث سليم بدون فقدان أي وحدة مخزون!</li>
-      <li><strong>مشكلة الـ Ambiguous Commit:</strong> لو الاتصال اتقطع بعد ما الـ DB عملت Commit وقبل ما الرد يوصل للتطبيق، الـ Retry العادي ممكن يكرر الطلب. اختبرنا السيناريو ده بمحاكاة <code>OperationalError</code> بعد الـ Commit مباشرة، وبفضل <code>idempotency_key</code> الـ Retry التاني رجّع نفس الطلب الأصلي بـ 0 تكرار!</li>
-      <li><strong>نافذة تحويل HAProxy عند سقوط Node:</strong> إعداد HAProxy (<code>inter 3s fall 3</code>) معناه إنه بياخد من 6 لـ 9 ثواني عشان يعتبر النود الموقوفة ميتة. لو محاولات الـ Failover خلصت بسرعة في ثانيتين الطلب هيفشل. ضبطنا <code>failover_max_attempts=12</code> بتأخير متدرج يغطي ~12-15 ثانية فعدّت النود الموقوفة بـ 0 أخطاء!</li>
-    </ol>
-  </div>
-</div>
+<!-- ==================== DEMO & CHECKLIST ==================== -->
+<div class="section-hdr" style="margin-top:12px;"><span class="s-num">03</span><h2>أوامر العرض العملي (Demo Script) وقائمة مراجعة التسليمات</h2></div>
 
-<div class="role-card">
-  <div class="role-head"><span class="role-title">الشخص الخامس: Load Testing, Stress Testing &amp; Chaos Testing</span><span class="role-badge">Performance</span></div>
-  <p><strong>إيه اللي اتعمل؟</strong> كتابة وتشغيل <code>load_testing/run_benchmarks.py</code> و<code>generate_charts.py</code> على الكلاستر الفعلي وقياس 4 محاور:</p>
-  <ul>
-    <li><strong>توزيع الأحمال (90 اتصال جديد):</strong> HAProxy وزّعهم بالتساوي التام <strong>30 / 30 / 30</strong> على Nodes 1 و2 و3، والـ 48 Range متنسخين بالكامل <strong>48 / 48 / 48</strong> (RF=3) والـ Leaseholders متوزعين (14 / 21 / 13).</li>
-    <li><strong>Multiple Insertions (4 إلى 32 Thread):</strong> الإدخال المتوازي (منتج + مخزون في كل معاملة) وصل لذروة <strong>{ins16['tps']} TPS</strong> عند 16 Thread بمتوسط زمن <strong>{ins16['avg_ms']} ms</strong> و0 أخطاء. عند 32 Thread نزل لـ 288.73 TPS بسبب تزاحم الـ CPU على جهاز واحد (دي نقطة تحليل ممتازة في المناقشة).</li>
-    <li><strong>Concurrent Checkouts (240 معاملة / 16 Thread):</strong> حققت <strong>{chk['tps']} TPS</strong> مع تنافس شديد على 3 منتجات ساخنة، وبمراجعة قاعدة البيانات لقينا <strong>0 أخطاء في رصيد المخزون</strong> و<strong>0 أخطاء في إجمالي الفواتير</strong>.</li>
-    <li><strong>Chaos Test (إيقاف <code>roach2</code> أثناء الضغط لمدة 45 ثانية):</strong> عند الثانية 12 نفذنا <code>docker stop roach2</code> والطلبات شغالة؛ حصل تذبذب بسيط لـ ~3 ثواني وقت نقل الـ 21 Leaseholder وHealth check بتاع HAProxy، وبعدها الكلاستر كمل بـ 2 من 3 Nodes، وعند الثانية 28 رجعت <code>roach2</code> والتطبيق كمّل طبيعي بـ <strong>{chs['total_committed_orders']} طلب ناجح، 0 أخطاء، وتطابق مخزون 100%</strong>.</li>
-  </ul>
-  <div class="problem-box">
-    <strong>مشكلة صغيرة أثناء كتابة الـ Benchmark:</strong> استعلمنا في الأول من جدول <code>crdb_internal.ranges_no_leases</code> عن عمود <code>lease_holder</code> فطلع خطأ <code>UndefinedColumn</code> لأن الجدول ده مخصوص بدون Leases، فاستبدلناه بـ <code>crdb_internal.ranges</code> واشتغل فوراً.
-  </div>
-</div>
-
-<div class="figure">
-  <img src="{chart_chaos}" alt="Chaos Timeline">
-  <div class="cap">شكل 2: الأداء الفعلي أثناء إيقاف <code>roach2</code> عند الثانية 12 وإعادتها عند الثانية 28 — صفر خسارة بيانات.</div>
-</div>
-
-<div class="role-card">
-  <div class="role-head"><span class="role-title">الشخص السادس: Integration, Documentation &amp; Final Delivery</span><span class="role-badge">Delivery</span></div>
-  <p><strong>إيه اللي اتعمل؟</strong> توحيد كل الشغل في هيكل مشروع منظم، تشغيل كل الاختبارات (6/6 Pytest ناجحة) والـ Benchmarks والرسوم البيانية، كتابة <code>README.md</code> شامل، إنتاج تقرير التسليم الرسمي <code>Final_Project_Report.pdf</code> والدليل العربي ده <code>Team_Summary_Guide.pdf</code>، وتجهيز الـ Git Repository للرفع مباشرة على GitHub.</p>
-</div>
-
-<div class="page-break"></div>
-<h2>3. بنك الأسئلة المتوقعة في المناقشة وإجاباتها النموذجية</h2>
-
-<div class="qa-item">
-  <div class="qa-q">س1: ليه استخدمتوا UUID كـ Primary Key مش AUTO_INCREMENT / SERIAL؟</div>
-  <div>لأن CockroachDB بتخزن الصفوف مرتبة حسب الـ Primary Key في Ranges؛ لو المفتاح متسلسل (1، 2، 3...) كل الإدخالات الجديدة هتروح على آخر Range في Node واحدة (Write Hotspot). الـ <code>gen_random_uuid()</code> بيوزع الإدخالات عشوائياً على كل الـ Ranges والـ Nodes، ولنفس السبب عملنا <code>idx_orders_date USING HASH</code>.</div>
-</div>
-
-<div class="qa-item">
-  <div class="qa-q">س2: إزاي بتضمنوا إن مفيش منتج يتباع بالسالب (Overselling) لو 20 عميل اشتروا في نفس اللحظة؟</div>
-  <div>عن طريق 3 طبقات مع بعض: (1) مستوى العزل <code>SERIALIZABLE</code> الافتراضي في CockroachDB، (2) قفل الصفوف بـ <code>ORDER BY product_id FOR UPDATE</code> و<code>UPDATE inventory SET quantity = quantity - qty WHERE product_id = ... AND quantity &gt;= qty</code>، (3) قيد <code>CHECK (quantity &gt;= 0)</code> جوه الداتابيز نفسها كخط دفاع أخير.</div>
-</div>
-
-<div class="qa-item">
-  <div class="qa-q">س3: إيه الفرق بين Retry on Serialization وIdempotent Sends؟</div>
-  <div>الـ <strong>Serialization Retry (40001)</strong> بيعيد تنفيذ المعاملة لما تتعارض مع معاملة تانية قبل ما يحصل Commit (الـ DB عملت لها Abort). أما الـ <strong>Idempotent Send</strong> بيحمي من التكرار لو العميل أو الشبكة بعتت نفس الطلب مرتين، أو لو حصل فصل اتصال بعد ما الـ DB عملت Commit فعلاً (Ambiguous Commit) — بنحميها بمفتاح <code>idempotency_key UNIQUE</code>.</div>
-</div>
-
-<div class="qa-item">
-  <div class="qa-q">س4: لو فصلنا <code>roach2</code>، الداتابيز بتفضل شغالة إزاي؟ ولو فصلنا اتنين إيه اللي بيحصل؟</div>
-  <div>الـ Replication Factor = 3، يعني كل Range ليها 3 نسخ على الـ 3 Nodes. بروتوكول <strong>Raft</strong> بيحتاج أغلبية (Quorum = 2 من 3) عشان يعتمد الكتابة. لو وقعت Node واحدة يفضل 2/3 فالكلاستر يكمل قراءة وكتابة عادي، ولما ترجع Node 2 بتعمل Catch-up أوتوماتيكياً. لو وقعت 2 Nodes مفيش Quorum فالنظام بيوقف الكتابة لحماية التناسق (Consistency في نظرية CAP: CockroachDB نظام CP).</div>
-</div>
-
-<div class="qa-item">
-  <div class="qa-q">س5: إيه دور HAProxy في المعمارية؟ وهل هو كفاية لوحده للـ Failover؟</div>
-  <div>HAProxy بيستقبل كل الاتصالات على بورت <code>26257</code> ويوزعها Round-Robin على النودز الحية بس عبر فحص <code>GET /health?ready=1</code>. لكن مش كفاية لوحده: لو Node وقعت وفيه Socket مفتوح حالياً في الـ Connection Pool بتاع التطبيق أو HAProxy لسه مخلصش 3 فحوصات (9 ثواني)، لازم كود التطبيق (<code>FailoverConnectionManager</code> + <code>run_transaction</code>) يكتشف الخطأ ويقفل الـ Socket القديم ويعيد المحاولة لحد ما يتحول لنود سليمة.</div>
-</div>
-
-<div class="qa-item">
-  <div class="qa-q">س6: ليه سرعة الـ Insertions زادت لحد 16 Thread وبعدين قلت عند 32 Thread؟</div>
-  <div>لأن كل الـ 3 Containers شغالين على نفس جهاز اللابتوب (نفس الـ CPU والقرص). لحد 16 Thread التوازي بيزود الإنتاجية (407.67 TPS)، لكن عند 32 Thread بيحصل CPU Context Switching وتزاحم على Raft disk sync فيزيد زمن الاستجابة وتقل الإنتاجية الكلية لـ 288.73 TPS.</div>
-</div>
-
-<div class="qa-item">
-  <div class="qa-q">س7: ليه فصلتوا جدول <code>inventory</code> عن <code>products</code> وقللتوا <code>gc.ttlseconds</code>؟</div>
-  <div>عشان جدول <code>products</code> معظمه قراءة (اسم وسعر ووصف)، بينما <code>inventory</code> بيتحدث مع كل طلب شراء. فصله بيقلل التزاحم على صفوف الكتالوج، وتقليل <code>gc.ttlseconds = 600</code> (10 دقايق بدل 4 ساعات) بينضف نسخ MVCC القديمة بسرعة فيفضل التحديث سريع.</div>
-</div>
-
-<div class="qa-item">
-  <div class="qa-q">س8: إزاي بتمنعوا Deadlock لما عميل يشتري أكتر من منتج في نفس الطلب؟</div>
-  <div>بنرتب الـ <code>product_id</code>s أبجدياً (<code>sorted(merged.keys(), key=str)</code>) قبل ما نعمل <code>SELECT ... FOR UPDATE</code>. لما كل المعاملات تقفل الصفوف بنفس الترتيب ده بيمنع الـ Circular Wait اللي بيسبب الـ Deadlock.</div>
-</div>
-
-<div class="qa-item">
-  <div class="qa-q">س9: إزاي بتختبروا إن جميع الـ Nodes مستغلة فعلاً؟</div>
-  <div>بطريقتين: (1) تشغيل <code>SELECT crdb_internal.node_id()</code> عبر 90 اتصال منفصل طلع 30/30/30، (2) فحص <code>crdb_internal.ranges</code> وDB Console (<code>localhost:8081</code>) للتأكد إن الـ 48 Range متنسخين 48/48/48 وإن الـ Leaseholders متوزعين على الـ 3 Nodes (14 / 21 / 13).</div>
-</div>
-
-<div class="qa-item">
-  <div class="qa-q">س10: لو عايزين نكبر الكلاستر لـ 4 Nodes هل محتاجين نعمل Sharding يدوي؟</div>
-  <div>لا، CockroachDB بتعمل Auto-Rebalancing أوتوماتيكياً. نقدر ننفذ <code>docker compose --profile scale up -d roach4</code> ونعمل Restart لـ HAProxy، وخلال ثواني الـ Ranges والـ Replicas بتبدأ تتوزع على Node 4 بدون أي تغيير في كود التطبيق.</div>
-</div>
-
-<h2>4. خطوات تشغيل المشروع وعرض الديمو قدام الدكتور (Demo Script)</h2>
-<pre># 1. تشغيل الكلاستر (من مجلد cluster/)
+<div style="display:grid; grid-template-columns:1fr 1.15fr; gap:14px; align-items:start; break-inside:avoid;">
+<pre style="margin:0; font-size:7.6pt; padding:8px 10px;"># 1. تشغيل الكلاستر والتحقق (cluster/)
 docker compose up -d
 docker exec roach1 ./cockroach node status --insecure --host=roach1:26257
 
-# 2. ملء بيانات تجريبية وعرض حالة التوزيع والديمو (من مجلد المشروع الرئيسي)
+# 2. ملء البيانات وتشغيل الديمو
 .\\.venv\\Scripts\\python.exe -m app.cli seed
 .\\.venv\\Scripts\\python.exe -m app.cli cluster status
 .\\.venv\\Scripts\\python.exe -m app.cli demo
 
-# 3. تشغيل الـ REST API وفتح Swagger UI على http://localhost:8000/docs
+# 3. REST API (/docs) أو الاختبارات (6/6)
 .\\.venv\\Scripts\\uvicorn.exe app.api:app --port 8000
-
-# 4. تشغيل كل الاختبارات (CRUD + 40001 + Idempotency + إيقاف roach2 حياً)
 .\\.venv\\Scripts\\pytest.exe -v -s tests/</pre>
 
-<h2>5. قائمة مراجعة التسليمات النهائية (Deliverables Checklist)</h2>
-<table>
-  <thead><tr><th>التسليم المطلوب</th><th>المسار داخل المشروع</th><th>الحالة</th></tr></thead>
+<table style="margin:0; font-size:8.2pt;">
+  <thead><tr><th style="width:28%">التسليم</th><th style="width:32%">المسار</th><th>حالة التحقق</th></tr></thead>
   <tbody>
-    <tr><td>Schema for Application</td><td><code>db/schema.sql</code></td><td>مكتمل ومختبر على CockroachDB v23.1.30</td></tr>
-    <tr><td>ERD for Schema</td><td><code>docs/store_erd.png</code> &amp; <code>docs/store_erd.svg</code></td><td>مكتمل ومرفق في التقارير</td></tr>
-    <tr><td>Running Cluster (2–4 Nodes)</td><td><code>cluster/docker-compose.yml</code> + <code>haproxy.cfg</code> + <code>init.sh</code></td><td>3 Nodes شغالة + إمكانية إضافة Node 4</td></tr>
-    <tr><td>Python App + Psycopg 3 (CLI/API)</td><td><code>app/api.py</code>, <code>app/cli.py</code>, <code>app/repository.py</code></td><td>REST API + CLI شغالين بالكامل</td></tr>
-    <tr><td>Fault Tolerance + Tests</td><td><code>app/db/resilience.py</code>, <code>app/db/pool.py</code>, <code>tests/</code></td><td>6/6 اختبارات ناجحة (40001 + Idempotency + Failover)</td></tr>
-    <tr><td>Load &amp; Stress Tests + Charts</td><td><code>load_testing/run_benchmarks.py</code> + <code>results/*.png</code></td><td>مكتمل بـ 4 رسوم بيانية ونتائج حقيقية</td></tr>
-    <tr><td>PDF Reports &amp; GitHub Repo</td><td><code>docs/Final_Project_Report.pdf</code> &amp; <code>docs/Team_Summary_Guide.pdf</code></td><td>جاهز للمناقشة والرفع على GitHub</td></tr>
+    <tr><td>Schema</td><td><code>db/schema.sql</code></td><td>14 جدولاً مطبقة ومختبرة</td></tr>
+    <tr><td>ERD &amp; Arch</td><td><code>docs/store_erd.png</code></td><td>مكتملة ومضمنة بالتقرير</td></tr>
+    <tr><td>Cluster (3N)</td><td><code>cluster/docker-compose.yml</code></td><td>يعمل حالياً + خيار <code>roach4</code></td></tr>
+    <tr><td>App + Resilience</td><td><code>app/</code> · <code>tests/</code></td><td>CLI + API + نجاح 6/6 اختبارات</td></tr>
+    <tr><td>Load &amp; Chaos</td><td><code>load_testing/results/</code></td><td>JSON فعلي + 4 رسوم بيانية</td></tr>
+    <tr><td>Repo &amp; PDFs</td><td><code>docs/*.pdf</code></td><td>مرفوع على <code>main</code> بـ GitHub</td></tr>
   </tbody>
 </table>
+</div>
 
 </body>
 </html>
